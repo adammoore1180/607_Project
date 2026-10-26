@@ -13,9 +13,69 @@ const consumer = kafka.consumer({
 
 const producer = kafka.producer();
 
+let shuttingDown = false;
+let producerConnected = false;
+let consumerConnected = false;
+let consumerStarted = false;
+
+async function shutdown(signal) {
+    if (shuttingDown) {
+        return;
+    }
+
+    shuttingDown = true;
+    console.log(`\n${signal} received. Shutting down...`);
+
+    if (consumerStarted) {
+        try {
+            await consumer.stop();
+            console.log("Consumer stopped.");
+        } catch (error) {
+            console.error("Error stopping consumer:", error);
+        }
+    }
+
+    if (consumerConnected) {
+        try {
+            await consumer.disconnect();
+            console.log("Consumer disconnected.");
+        } catch (error) {
+            console.error("Error disconnecting consumer:", error);
+        }
+    }
+
+    if (producerConnected) {
+        try {
+            await producer.disconnect();
+            console.log("Producer disconnected.");
+        } catch (error) {
+            console.error("Error disconnecting producer:", error);
+        }
+    }
+
+    console.log("Shutdown complete.");
+}
+
+process.once("SIGINT", () => {
+    shutdown("SIGINT").catch(error => {
+        console.error("Shutdown failed:", error);
+        process.exitCode = 1;
+    });
+});
+
+process.once("SIGTERM", () => {
+    shutdown("SIGTERM").catch(error => {
+        console.error("Shutdown failed:", error);
+        process.exitCode = 1;
+    });
+});
+
 async function start() {
     await producer.connect();
+    producerConnected = true;
+
     await consumer.connect();
+    consumerConnected = true;
 
     await consumer.subscribe({
         topic: "weather-data-received",
@@ -23,6 +83,8 @@ async function start() {
     });
 
     console.log("Hazard Detection is listening for weather events...");
+
+    consumerStarted = true;
 
     await consumer.run({
         eachMessage: async ({ message }) => {
@@ -63,7 +125,9 @@ async function start() {
     });
 }
 
-start().catch(error => {
+start().catch(async error => {
     console.error("Hazard Detection service failed:", error);
+
+    await shutdown("Startup failure");
     process.exitCode = 1;
 });
