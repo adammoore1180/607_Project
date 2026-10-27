@@ -8,6 +8,7 @@ React (localhost:5173) -> HTTP /api -> Express (localhost:3001) -> Kafka `weathe
 
 Your existing Kafka topic setup remains responsible for creating the six topics (in `infra/kafka/create-topics.sh`). The modified hazard detector now uses those same names.
 
+<!-- Docker quick start: services are defined in docker-compose.yml, settings come from .env. -->
 ## Quick start: run everything with Docker
 
 Requires Docker Desktop. From the project root:

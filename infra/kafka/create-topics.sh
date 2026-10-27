@@ -1,4 +1,7 @@
 #!/bin/sh
+# Creates the Weather Sentry Kafka topics. Run by the kafka-init service in docker-compose.yml.
+# --if-not-exists makes it safe to run on every `docker compose up`.
+# Must keep LF line endings (see .gitattributes) or sh fails inside the container.
 set -e
 
 BOOTSTRAP="${KAFKA_BOOTSTRAP:-kafka:19092}"

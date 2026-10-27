@@ -1,6 +1,10 @@
+# Weather Sentry: run the whole stack with `docker compose up -d --build`.
+# Startup order: kafka (healthy) -> kafka-init (creates topics) + postgres (healthy)
+# -> api, hazard-detection, warning-storage -> frontend.
 
 # Settings shared by the Node services. Inside Docker they reach Kafka at kafka:19092
 # and PostgreSQL at postgres:5432, not localhost.
+# ${VAR:?message} stops compose with that message if the variable is missing from .env.
 x-backend-env: &backend-env
   KAFKA_BROKERS: kafka:19092
   POSTGRES_HOST: postgres
@@ -9,6 +13,7 @@ x-backend-env: &backend-env
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
   POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
 
+# Services that need Kafka topics and the database wait for both before starting.
 x-backend-depends: &backend-depends
   kafka-init:
     condition: service_completed_successfully
@@ -55,6 +60,7 @@ services:
     volumes:
       - kafka_data:/tmp/kraft-combined-logs
 
+    # Healthy once the broker answers requests; kafka-init waits for this.
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:19092 > /dev/null 2>&1"]
       interval: 10s
@@ -64,6 +70,7 @@ services:
 
 
   # KAFKA TOPIC SETUP (runs once, then exits)
+  # Topic list lives in infra/kafka/create-topics.sh; safe to re-run.
   kafka-init:
     image: apache/kafka:4.2.2
     depends_on:
@@ -110,6 +117,7 @@ services:
     ports:
       - "127.0.0.1:3001:3001"
     depends_on: *backend-depends
+    # The frontend waits for this before starting.
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/health > /dev/null || exit 1"]
       interval: 10s
@@ -139,6 +147,8 @@ services:
       dockerfile: services/warning-storage/Dockerfile
     environment: *backend-env
     depends_on: *backend-depends
+    # api and warning-storage both create hazard_events on startup; if they collide,
+    # the one that fails is restarted and succeeds on the next try.
     restart: on-failure
 
 

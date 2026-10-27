@@ -1,3 +1,4 @@
+# React frontend image. Built from the repo root by docker-compose.yml.
 # Runs the Vite dev server; /api requests are proxied to API_PROXY_TARGET.
 FROM node:22-alpine
 WORKDIR /app

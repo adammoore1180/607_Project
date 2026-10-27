@@ -22,6 +22,7 @@ const weatherEvent = {
 try {
     await producer.connect();
 
+    // Same input topic the hazard detection service subscribes to.
     await producer.send({
         topic: "weather.observations.raw",
         messages: [

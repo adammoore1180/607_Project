@@ -1,3 +1,4 @@
+# Express API image. Settings come from docker-compose.yml, not from .env inside the image.
 # Build context is the repo root so src/db.js can import ../../../shared.
 FROM node:22-alpine
 WORKDIR /app/services/api

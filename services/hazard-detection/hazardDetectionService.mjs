@@ -77,6 +77,7 @@ async function start() {
     await consumer.connect();
     consumerConnected = true;
 
+    // Topic created by infra/kafka/create-topics.sh; the API publishes demo weather here.
     await consumer.subscribe({
         topic: "weather.observations.raw",
         fromBeginning: true

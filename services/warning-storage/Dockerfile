@@ -1,3 +1,4 @@
+# Warning storage worker: consumes hazards.detected and saves rows to PostgreSQL.
 # Build context is the repo root so storageService.mjs can import ../../shared.
 FROM node:22-alpine
 WORKDIR /app/services/warning-storage
