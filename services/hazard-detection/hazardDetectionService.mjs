@@ -78,7 +78,7 @@ async function start() {
     consumerConnected = true;
 
     await consumer.subscribe({
-        topic: "weather-data-received",
+        topic: "weather.data.received",
         fromBeginning: true
     });
 
@@ -99,7 +99,7 @@ async function start() {
 
                 for (const hazardEvent of hazardEvents) {
                     await producer.send({
-                        topic: "hazard-detected",
+                        topic: "hazards.detected",
                         messages: [
                             {
                                 key: hazardEvent.data.location,

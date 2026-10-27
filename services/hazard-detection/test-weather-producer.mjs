@@ -23,7 +23,7 @@ try {
     await producer.connect();
 
     await producer.send({
-        topic: "weather-data-received",
+        topic: "weather.data.received",
         messages: [
             {
                 key: weatherEvent.data.location,

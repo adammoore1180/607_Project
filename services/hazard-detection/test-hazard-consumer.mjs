@@ -14,7 +14,7 @@ try {
     await consumer.connect();
 
     await consumer.subscribe({
-        topic: "hazard-detected",
+        topic: "hazards.detected",
         fromBeginning: true
     });
 
