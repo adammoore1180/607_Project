@@ -1,87 +1,67 @@
 import express from "express";
 import cors from "cors";
+import { randomUUID } from "node:crypto";
+import { getHazards } from "./db.js";
+import { sendWeatherEvent } from "./kafka.js";
 
 const app = express();
-
-app.use(cors({
-    origin: process.env.CORS_ORIGIN || "http://localhost:5173"
-}));
-
+app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
 app.use(express.json());
 
-// Health check
-app.get("/api/health", (req, res) => {
-    res.json({
-    status: "ok",
-    service: "weather-sentry-api",
-    timestamp: new Date().toISOString()
-});
+app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok", service: "weather-sentry-api", timestamp: new Date().toISOString() });
 });
 
-// Temporary demonstration data.
-// These are fictional shelters, not real emergency facilities.
+// Existing fictional shelter examples retained. No real emergency facilities are represented.
 const shelters = [
-    {
-        id: "demo-shelter-001",
-        name: "Demo Shelter A",
-        city: "Calgary",
-        isOpen: true,
-        capacity: 50,
-        accessible: true
-    },
-    {
-        id: "demo-shelter-002",
-        name: "Demo Shelter B",
-        city: "Edmonton",
-        isOpen: true,
-        capacity: 100,
-        accessible: false
-    }
+    { id: "demo-shelter-001", name: "Demo Shelter A", city: "Calgary", isOpen: true, capacity: 50, accessible: true },
+    { id: "demo-shelter-002", name: "Demo Shelter B", city: "Edmonton", isOpen: true, capacity: 100, accessible: false }
 ];
-
-// Get shelters
 app.get("/api/shelters", (req, res) => {
-    const city = req.query.city;
-
-let results = shelters;
-
-if (typeof city === "string" && city.trim()) {
-    results = shelters.filter(
-            (shelter) =>
-        shelter.city.toLowerCase() === city.trim().toLowerCase()
-);
-}
-
-res.json({
-    data: results,
-    count: results.length,
-    source: "mock"
-});
+    const city = typeof req.query.city === "string" ? req.query.city.trim().toLowerCase() : "";
+    const results = city ? shelters.filter(s => s.city.toLowerCase() === city) : shelters;
+    res.json({ data: results, count: results.length, source: "mock" });
 });
 
-// Get weather warnings
-app.get("/api/warnings", (req, res) => {
-    res.json({
-    data: [],
-    count: 0,
-    source: "mock"
-});
-});
-
-// Handle unknown endpoints
-app.use((req, res) => {
-    res.status(404).json({
-    error: "Route not found"
-});
+// Read stored detected hazards (not official weather alerts).
+app.get("/api/warnings", async (_req, res, next) => {
+    try {
+        const results = await getHazards(30);
+        res.json({ data: results, count: results.length, source: "postgres", note: "Demo detections only" });
+    } catch (error) { next(error); }
 });
 
-// Error-handling middleware
-app.use((err, req, res, next) => {
+app.get("/api/history", async (_req, res, next) => {
+    try {
+        const results = await getHazards(100);
+        res.json({ data: results, count: results.length, source: "postgres" });
+    } catch (error) { next(error); }
+});
+
+// Development-only simulator: submits synthetic observations to Kafka.
+// Do not expose this endpoint publicly without authentication and authorization.
+app.post("/api/weather/demo", async (req, res, next) => {
+    const { location, temperatureC, windSpeedKmh } = req.body ?? {};
+    if (typeof location !== "string" || !location.trim() || location.length > 120 ||
+        typeof temperatureC !== "number" || !Number.isFinite(temperatureC) ||
+        typeof windSpeedKmh !== "number" || !Number.isFinite(windSpeedKmh) || windSpeedKmh < 0) {
+        return res.status(400).json({ error: "Provide location, numeric temperatureC and nonnegative numeric windSpeedKmh." });
+    }
+
+    const event = {
+        eventType: "WeatherDataReceived",
+        eventId: randomUUID(),
+        data: { location: location.trim(), temperatureC, windSpeedKmh, observedAt: new Date().toISOString() }
+    };
+    try {
+        await sendWeatherEvent(event);
+        res.status(202).json({ status: "queued", eventId: event.eventId, message: "Synthetic weather data queued for hazard detection." });
+    } catch (error) { next(error); }
+});
+
+app.use((_req, res) => res.status(404).json({ error: "Route not found" }));
+app.use((err, _req, res, _next) => {
     console.error(err);
-
-res.status(500).json({
-    error: "Internal server error"
+    res.status(500).json({ error: "Request failed; check API logs." });
 });
-});
-
 export default app;

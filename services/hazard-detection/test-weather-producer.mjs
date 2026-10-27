@@ -3,7 +3,7 @@ import { Kafka } from "kafkajs";
 
 const kafka = new Kafka({
     clientId: "weather-sentry-test-producer",
-    brokers: ["localhost:9092"]
+    brokers: (process.env.KAFKA_BROKERS || "localhost:9092").split(",")
 });
 
 const producer = kafka.producer();
@@ -23,7 +23,7 @@ try {
     await producer.connect();
 
     await producer.send({
-        topic: "weather.data.received",
+        topic: "weather.observations.raw",
         messages: [
             {
                 key: weatherEvent.data.location,

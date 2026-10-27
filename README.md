@@ -1,61 +1,69 @@
-Weather Sentry Use Case Diagram
-[Weather_Sentry.pdf](https://github.com/user-attachments/files/33896455/Weather_Sentry.pdf)
+# Weather Sentry — Local integration demo (React + Express + Kafka + PostgreSQL)
 
+This is a **development demo**, not a production emergency warning system. It adapts the uploaded Weather Sentry repo without changing the existing Docker Kafka/PostgreSQL configuration. Weather observations and detections in this demo are synthetic.
 
-# Weather Sentry — Setup and Run Guide
+## Data flow
 
-Follow the steps below to start the Weather Sentry application. Run all commands from the **project root folder** (the folder containing `docker-compose.yml`).
+React (localhost:5173) -> HTTP /api -> Express (localhost:3001) -> Kafka `weather.observations.raw` -> hazard-detection worker -> Kafka `hazards.detected` -> warning-storage worker -> PostgreSQL `hazard_events` -> Express GET /api/warnings and /api/history -> React
 
-## 1. Start Kafka and PostgreSQL
+Your existing Kafka topic setup remains responsible for creating the six topics (in `infra/kafka/create-topics.sh`). The modified hazard detector now uses those same names.
 
-```bash
-docker compose up -d
-docker compose ps
-```
+## First-time setup (Windows PowerShell, from project root)
 
-Wait until **Kafka** and **PostgreSQL** are healthy and Kafka topic initialization has completed before continuing.
+1. Install Docker Desktop and Node.js (Node 22.12+ is suitable for this Vite version). Keep Docker Desktop running.
+2. Copy `.env.example` to `.env` and edit the database password (replace the placeholder). The original uploaded project's `.env` was intentionally excluded from this ZIP. If you already have an existing postgres volume, **reuse your original `.env` DB credentials** rather than changing them; `docker compose down -v` removes stored data and is **not** required.
+3. Run `docker compose up -d` from the project root. Check `docker compose ps`; wait for Kafka and PostgreSQL to be healthy and for the one-shot `kafka-init` service to complete before starting Node.js.
+4. Install dependencies (run each from the project root). This generates a new API lockfile with `pg` and `kafkajs`:
 
-## 2. Install Dependencies
-
-```bash
+```powershell
 npm --prefix frontend install
 npm --prefix services/api install
 npm --prefix services/hazard-detection install
 npm --prefix services/warning-storage install
 ```
 
-## 3. Start the Express API
+5. In **four separate terminals**, starting from the project root, run:
 
-Open a terminal and run:
-
-```bash
+```powershell
+# Terminal 1 — API (creates PostgreSQL table and connects to Kafka)
 npm --prefix services/api start
-```
 
-## 4. Start Kafka / PostgreSQL Storage
+# Terminal 2 — Hazard detector (Kafka consumer & producer)
+npm --prefix services/hazard-detection start
 
-Open a **new terminal** and run:
-
-```bash
+# Terminal 3 — Warning/hazard storage consumer (Kafka -> PostgreSQL)
 npm --prefix services/warning-storage start
-```
 
-## 5. Start the React Frontend
-
-Open another **new terminal** and run:
-
-```bash
+# Terminal 4 — React frontend
 npm --prefix frontend run dev
 ```
 
-## 6. Open the Application
+6. Open http://localhost:5173/warnings, click **Send demo weather**, wait briefly, then **Refresh**. Default 38 °C and 80 km/h exceeds thresholds for extreme heat and high winds; two hazard records should appear.
+7. Open http://localhost:5173/history to see the saved events; restart the API, and the records should remain in PostgreSQL.
 
-Visit the following address in your browser:
+## Quick checks
 
-**http://localhost:5173/warnings**
+```powershell
+# Docker container status
+docker compose ps
+# API health check (PowerShell)
+Invoke-RestMethod http://localhost:3001/api/health
+# Read hazards from API
+Invoke-RestMethod http://localhost:3001/api/warnings
+# Inspect stored PostgreSQL rows (PowerShell)
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT hazard_type,location,observed_at FROM hazard_events ORDER BY recorded_at DESC LIMIT 10;"'
+# List Kafka topics
+docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --list
+```
 
-> **Note:** Keep the API, storage service, and frontend terminals running while using the application. If you want incoming Kafka weather observations to be processed into detected hazards, also start the hazard-detection service in a separate terminal:
->
-> ```bash
-> npm --prefix services/hazard-detection start
-> ```
+## Endpoints and caveats
+
+- `GET /api/health`: API reachability (does not prove all workers are online).
+- `GET /api/shelters`: fictional mock shelter records.
+- `POST /api/weather/demo`: accepts JSON like `{ "location": "Calgary", "temperatureC": 38, "windSpeedKmh": 80 }`, publishes a synthetic Kafka event; returns HTTP 202 when queued, **not** when it has been processed.
+- `GET /api/warnings`: reads latest 30 hazard detections from PostgreSQL; naming is for compatibility with existing frontend route; these are not issued emergency warnings.
+- `GET /api/history`: latest 100 hazard detections.
+- Kafka inside Docker listens on `kafka:19092`; local Node.js processes use `localhost:9092`. PostgreSQL inside Docker is `postgres:5432`; local Node.js processes use `127.0.0.1:5432`.
+- The frontend Vite dev server proxies `/api` to localhost:3001. For production deployment, configure a real API origin/reverse proxy, disable or protect the demo event endpoint, and add authentication/authorization.
+- The API and storage service each create `hazard_events` if absent. `ON CONFLICT (event_id) DO NOTHING` prevents duplicates on redelivery.
+- Neither actual weather ingestion, warning issuance/delivery, nor user authentication is implemented yet. Hazard-storage is a minimal database integration demonstration, not a complete warning storage workflow.

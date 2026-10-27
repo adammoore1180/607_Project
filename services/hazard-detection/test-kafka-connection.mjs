@@ -3,7 +3,7 @@ import { Kafka } from "kafkajs";
 
 const kafka = new Kafka({
     clientId: "weather-sentry-hazard-detection",
-    brokers: ["localhost:9092"]
+    brokers: (process.env.KAFKA_BROKERS || "localhost:9092").split(",")
 });
 
 const admin = kafka.admin();
