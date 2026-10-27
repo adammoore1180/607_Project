@@ -55,10 +55,13 @@ services:
       KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
 
-      KAFKA_LOG_DIRS: "/tmp/kraft-combined-logs"
+      # /var/lib/kafka/data is owned by the image's non-root appuser, so the named volume
+      # mounted there is writable. A path that doesn't exist in the image (like the old
+      # /tmp/kraft-combined-logs) gets a root-owned volume and Kafka fails with AccessDenied.
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
 
     volumes:
-      - kafka_data:/tmp/kraft-combined-logs
+      - kafka_data:/var/lib/kafka/data
 
     # Healthy once the broker answers requests; kafka-init waits for this.
     healthcheck:
