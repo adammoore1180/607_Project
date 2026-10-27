@@ -5,7 +5,7 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    // Browser fetch('/api/...') is forwarded to the local Express API.
-    proxy: { '/api': { target: 'http://localhost:3001', changeOrigin: true } }
+    // Browser fetch('/api/...') is forwarded to the Express API (http://api:3001 inside Docker).
+    proxy: { '/api': { target: process.env.API_PROXY_TARGET || 'http://localhost:3001', changeOrigin: true } }
   }
 });

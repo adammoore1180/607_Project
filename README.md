@@ -8,7 +8,27 @@ React (localhost:5173) -> HTTP /api -> Express (localhost:3001) -> Kafka `weathe
 
 Your existing Kafka topic setup remains responsible for creating the six topics (in `infra/kafka/create-topics.sh`). The modified hazard detector now uses those same names.
 
-## First-time setup (Windows PowerShell, from project root)
+## Quick start: run everything with Docker
+
+Requires Docker Desktop. From the project root:
+
+```powershell
+Copy-Item .env.example .env    # then set POSTGRES_PASSWORD in .env
+docker compose up -d --build
+docker compose ps              # kafka, postgres, api show "healthy"; kafka-init "Exited (0)"
+```
+
+Open http://localhost:5173/warnings. Useful commands:
+
+```powershell
+docker compose logs -f api hazard-detection warning-storage   # follow service logs
+docker compose up -d --build api                              # rebuild one service after a code change
+docker compose down                                           # stop everything (data is kept)
+```
+
+## Run the Node services locally instead (Windows PowerShell, from project root)
+
+Use this when you want to edit code without rebuilding images. Start only the infrastructure with `docker compose up -d kafka kafka-init postgres`, then follow the steps below and skip step 3.
 
 1. Install Docker Desktop and Node.js (Node 22.12+ is suitable for this Vite version). Keep Docker Desktop running.
 2. Copy `.env.example` to `.env` and edit the database password (replace the placeholder). The original uploaded project's `.env` was intentionally excluded from this ZIP. If you already have an existing postgres volume, **reuse your original `.env` DB credentials** rather than changing them; `docker compose down -v` removes stored data and is **not** required.
