@@ -3,7 +3,7 @@ import { Kafka } from "kafkajs";
 
 const kafka = new Kafka({
     clientId: "weather-sentry-hazard-setup",
-    brokers: ["localhost:9092"]
+    brokers: (process.env.KAFKA_BROKERS || "localhost:9092").split(",")
 });
 
 const admin = kafka.admin();
@@ -15,12 +15,12 @@ try {
         waitForLeaders: true,
         topics: [
             {
-                topic: "weather-data-received",
+                topic: "weather.observations.raw",
                 numPartitions: 1,
                 replicationFactor: 1
             },
             {
-                topic: "hazard-detected",
+                topic: "hazards.detected",
                 numPartitions: 1,
                 replicationFactor: 1
             }

@@ -4,7 +4,7 @@ import { processWeatherEvent } from "./processWeatherEvent.mjs";
 
 const kafka = new Kafka({
     clientId: "weather-sentry-hazard-detection",
-    brokers: ["localhost:9092"]
+    brokers: (process.env.KAFKA_BROKERS || "localhost:9092").split(",")
 });
 
 const consumer = kafka.consumer({
@@ -78,7 +78,7 @@ async function start() {
     consumerConnected = true;
 
     await consumer.subscribe({
-        topic: "weather-data-received",
+        topic: "weather.observations.raw",
         fromBeginning: true
     });
 
@@ -99,7 +99,7 @@ async function start() {
 
                 for (const hazardEvent of hazardEvents) {
                     await producer.send({
-                        topic: "hazard-detected",
+                        topic: "hazards.detected",
                         messages: [
                             {
                                 key: hazardEvent.data.location,

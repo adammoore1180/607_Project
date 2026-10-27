@@ -3,7 +3,7 @@ import { Kafka } from "kafkajs";
 
 const kafka = new Kafka({
     clientId: "weather-sentry-hazard-verification",
-    brokers: ["localhost:9092"]
+    brokers: (process.env.KAFKA_BROKERS || "localhost:9092").split(",")
 });
 
 const consumer = kafka.consumer({
@@ -14,7 +14,7 @@ try {
     await consumer.connect();
 
     await consumer.subscribe({
-        topic: "hazard-detected",
+        topic: "hazards.detected",
         fromBeginning: true
     });
 
