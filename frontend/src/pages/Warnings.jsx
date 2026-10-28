@@ -1,5 +1,4 @@
-import Placeholder from '../components/Placeholder.jsx';
-
+import { HazardList } from './Dashboard.jsx';
 export default function Warnings() {
-  return <Placeholder title="Weather warnings" todo="Copy the pattern from Shelters.jsx using getWarnings(). Then link each warning to a details page (see LEARNING.md exercise 3)." />;
+  return <><p className="eyebrow">DETECTION HISTORY</p><h1>Observed hazards</h1><p className="subtitle">Threshold detections received during this API session. Historical entries are not active official warnings.</p><section className="panel"><HazardList history /></section></>;
 }

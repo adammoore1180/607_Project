@@ -1,3 +1,4 @@
+import { WeatherProvider } from './WeatherContext.jsx';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -12,7 +13,7 @@ import Login from './pages/Login.jsx';
 // are rendered where Layout puts its <Outlet />.
 export default function App() {
   return (
-    <Routes>
+    <WeatherProvider><Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
@@ -22,6 +23,6 @@ export default function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/history" element={<AlertHistory />} />
       </Route>
-    </Routes>
+    </Routes></WeatherProvider>
   );
 }

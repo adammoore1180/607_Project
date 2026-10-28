@@ -1,0 +1,17 @@
+{
+  "name": "weather-data",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node fetchWeather.mjs --poll",
+    "once": "node fetchWeather.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "kafkajs": "^2.2.4"
+  }
+}

@@ -1,9 +1,21 @@
 
 services:
 
+  # One-time ownership repair for a new named Kafka volume.
+  kafka-permissions:
+    image: apache/kafka:4.2.2
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "chown -R 1000:1000 /tmp/kraft-combined-logs && chmod u+rwx /tmp/kraft-combined-logs"]
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+    restart: "no"
+
   # APACHE KAFKA
   kafka:
     image: apache/kafka:4.2.2
+    depends_on:
+      kafka-permissions:
+        condition: service_completed_successfully
     hostname: kafka
     ports:
       - "127.0.0.1:9092:9092"
@@ -65,7 +77,7 @@ services:
     hostname: postgres
 
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"
 
     environment:
       POSTGRES_USER: ${POSTGRES_USER}

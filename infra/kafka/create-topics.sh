@@ -13,6 +13,8 @@ create_topic() {
 
 DAY=86400000
 
+create_topic weather.data.received      3 --config retention.ms=$DAY
+create_topic weather.processing.completed 3 --config retention.ms=$DAY
 create_topic weather.observations.raw   3 --config retention.ms=$DAY
 create_topic hazards.detected           3 --config retention.ms=$((7 * DAY))
 create_topic warnings.issued            3 --config retention.ms=$((7 * DAY))

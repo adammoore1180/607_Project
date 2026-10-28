@@ -10,7 +10,8 @@ const producer = kafka.producer();
 
 const weatherEvent = {
     eventType: "WeatherDataReceived",
-    eventId: "weather-test-001",
+    source: "simulation",
+    eventId: crypto.randomUUID(),
     data: {
         location: "Calgary",
         temperatureC: 38,

@@ -1,10 +1,12 @@
 
 import { Kafka } from "kafkajs";
+import { randomUUID } from "node:crypto";
+import { topics } from "../../shared/weather.mjs";
 import { processWeatherEvent } from "./processWeatherEvent.mjs";
 
 const kafka = new Kafka({
     clientId: "weather-sentry-hazard-detection",
-    brokers: ["localhost:9092"]
+    brokers: (process.env.KAFKA_BROKERS || "localhost:9092").split(",")
 });
 
 const consumer = kafka.consumer({
@@ -78,7 +80,7 @@ async function start() {
     consumerConnected = true;
 
     await consumer.subscribe({
-        topic: "weather.data.received",
+        topic: topics.weather,
         fromBeginning: true
     });
 
@@ -99,7 +101,7 @@ async function start() {
 
                 for (const hazardEvent of hazardEvents) {
                     await producer.send({
-                        topic: "hazards.detected",
+                        topic: topics.hazards,
                         messages: [
                             {
                                 key: hazardEvent.data.location,
@@ -113,6 +115,15 @@ async function start() {
                         hazardEvent.data.hazardType
                     );
                 }
+
+                await producer.send({
+                    topic: topics.processed,
+                    messages: [{ key: weatherEvent.data.location, value: JSON.stringify({
+                        eventType: "WeatherProcessingCompleted", eventId: randomUUID(),
+                        sourceEventId: weatherEvent.eventId, source: weatherEvent.source || "unknown",
+                        data: { hazardCount: hazardEvents.length, location: weatherEvent.data.location }
+                    }) }]
+                });
 
                 if (hazardEvents.length === 0) {
                     console.log("No hazards detected.");
