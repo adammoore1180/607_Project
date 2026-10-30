@@ -1,3 +1,4 @@
+
 # Weather Sentry — Local integration demo (React + Express + Kafka + PostgreSQL)
 
 This is a **development demo**, not a production emergency warning system. It adapts the uploaded Weather Sentry repo without changing the existing Docker Kafka/PostgreSQL configuration. Weather observations and detections in this demo are synthetic.

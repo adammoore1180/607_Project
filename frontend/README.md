@@ -35,3 +35,4 @@ npm --prefix frontend run build
 ```
 
 **Safety:** This is an educational prototype, not an official weather warning or shelter-finding service.
+

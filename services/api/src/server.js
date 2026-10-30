@@ -28,3 +28,4 @@ try {
     await db.end();
     process.exitCode = 1;
 }
+
