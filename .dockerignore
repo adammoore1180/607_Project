@@ -1,0 +1,9 @@
+# Files left out of Docker builds. The build context is the repo root (see docker-compose.yml),
+# so this keeps local node_modules and secrets out of every image.
+**/node_modules
+**/dist
+**/*.log
+.git
+.env
+.env.*
+docs

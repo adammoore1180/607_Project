@@ -1,0 +1,22 @@
+{
+  "name": "weather_sentry_api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --env-file=../../.env src/server.js",
+    "dev": "node --env-file=../../.env --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "pg": "^8.16.3",
+    "kafkajs": "^2.2.4"
+  },
+  "type": "module"
+}

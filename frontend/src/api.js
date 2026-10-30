@@ -1,0 +1,16 @@
+async function request(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options.headers }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || `API error ${response.status}`);
+  return body;
+}
+
+export const getWarnings = (options) => request('/api/warnings', options);
+export const getHistory = (options) => request('/api/history', options);
+export const getShelters = (options) => request('/api/shelters', options);
+export const publishDemoWeather = (weather) => request('/api/weather/demo', {
+  method: 'POST', body: JSON.stringify(weather)
+});
