@@ -2,8 +2,6 @@
 
 **Weather Sentry** is a prototype weather hazard monitoring application. It lets users submit **sample weather observations**, detects potentially hazardous conditions, stores detections, and displays the results on a dashboard.
 
-> **Development demo only:** Weather observations are synthetic, shelters are fictional, and the detections are **not official emergency warnings**. The current project does not connect to a live weather provider or send notifications.
-
 ## Tech stack
 
 - **Frontend:** React, Vite, React Router, React Leaflet, OpenStreetMap
