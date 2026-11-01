@@ -14,3 +14,10 @@ export const getShelters = (options) => request('/api/shelters', options);
 export const publishDemoWeather = (weather) => request('/api/weather/demo', {
   method: 'POST', body: JSON.stringify(weather)
 });
+
+export const getLiveWeather = (city, options = {}) =>
+request('/api/weather/live', {
+        ...options,
+    method: 'POST',
+    body: JSON.stringify({ city })
+});

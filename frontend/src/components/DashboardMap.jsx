@@ -43,7 +43,7 @@ export default function DashboardMap({ city, shelters, warnings }) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {warnings.length > 0 && <CircleMarker center={CITY_CENTERS[city]} radius={73}
+        {warnings.length > 0 && <CircleMarker center={CITY_CENTERS[city]} radius={53}
           pathOptions={{ color: '#c54c35', fillColor: '#e45f48', fillOpacity: 0.75, weight: 3 }}>
           <Popup>
             <strong>{warnings.length} stored detection{warnings.length === 1 ? '' : 's'} — {city}</strong><br/>

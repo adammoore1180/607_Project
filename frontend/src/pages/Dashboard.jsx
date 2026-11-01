@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getShelters, getWarnings } from '../api.js';
+import { getShelters, getWarnings, getLiveWeather } from '../api.js';
 import DashboardMap from '../components/DashboardMap.jsx';
 import Icon from '../components/Icons.jsx';
-import { belongsToCity, formatReading, latestDetectedObservation } from '../utils/dashboardData.js';
+import { belongsToCity, formatReading } from '../utils/dashboardData.js';
+import { clearSimulatedWeather, readSimulatedWeather } from '../utils/weatherPreview.js';
 
 const CITIES = ['Calgary', 'Edmonton','Lethbridge','Airdrie'];
 
@@ -17,49 +18,127 @@ function severityClass(type = '') {
   return 'amber';
 }
 
-function StatCard({ icon, label, value, note, tone = 'blue' }) {
+function StatCard({ icon, label, value, note, tone = 'blue', weatherSource }) {
   return <div className="stat-card">
     <div className={`stat-icon ${tone}`}><Icon name={icon} size={22}/></div>
     <div className="stat-label">{label}</div>
+    {weatherSource && <span className={`weather-source-label ${weatherSource}`}>
+      {weatherSource === 'simulated' ? 'Simulated weather' : 'Live weather'}
+    </span>}
     <div className="stat-value">{value}</div>
     <div className="stat-note">{note}</div>
   </div>;
 }
 
 export default function Dashboard() {
-  const [city, setCity] = useState('Calgary');
+  const [initialSimulation] = useState(readSimulatedWeather);
+  const [city, setCity] = useState(() =>
+    CITIES.find(name => belongsToCity(initialSimulation?.location, name)) || 'Calgary'
+  );
   const [warnings, setWarnings] = useState([]);
   const [shelters, setShelters] = useState([]);
-  const [errors, setErrors] = useState({ warnings: '', shelters: '' });
+  const [errors, setErrors] = useState({ warnings: '', shelters: '', weather: '' });
   const [loading, setLoading] = useState(true);
   const [updatedAt, setUpdatedAt] = useState(null);
 
-  const refresh = useCallback(async (signal) => {
+  const [weatherObservation, setWeatherObservation] = useState(initialSimulation);
+  const [weatherSource, setWeatherSource] = useState(initialSimulation ? 'simulated' : 'live');
+  const showSimulationOnEntry = useRef(Boolean(initialSimulation));
+
+  const inFlightController = useRef(null);
+
+
+  const refresh = useCallback(async ({ publishLive = true } = {}) => {
+    if (publishLive) showSimulationOnEntry.current = false;
+    // Cancel the previous dashboard request
+    inFlightController.current?.abort();
+
+    const controller = new AbortController();
+    inFlightController.current = controller;
+
+    const { signal } = controller;
+
     setLoading(true);
-    const [warningResult, shelterResult] = await Promise.allSettled([
-      getWarnings({ signal }), getShelters({ signal })
-    ]);
-    if (signal?.aborted) return;
-    const nextErrors = { warnings: '', shelters: '' };
-    if (warningResult.status === 'fulfilled') setWarnings(Array.isArray(warningResult.value.data) ? warningResult.value.data : []);
-    else nextErrors.warnings = 'Unable to load detections from the API.';
-    if (shelterResult.status === 'fulfilled') setShelters(Array.isArray(shelterResult.value.data) ? shelterResult.value.data : []);
-    else nextErrors.shelters = 'Unable to load the sample shelter list.';
+
+    const [warningResult, shelterResult, weatherResult] =
+        await Promise.allSettled([
+          getWarnings({ signal }),
+          getShelters({ signal }),
+          // Load live data only on entry without a simulation, or on refresh.
+          publishLive ? getLiveWeather(city, { signal }) : Promise.resolve(null)
+        ]);
+
+    if (signal.aborted) return;
+
+    const nextErrors = {
+      warnings: '',
+      shelters: '',
+      weather: ''
+    };
+
+    // Retrieve stored hazards
+    if (warningResult.status === 'fulfilled') {
+      setWarnings(
+          Array.isArray(warningResult.value.data)
+              ? warningResult.value.data
+              : []
+      );
+    } else {
+      nextErrors.warnings = 'Unable to load detections.';
+    }
+
+    // Retrieve shelters
+    if (shelterResult.status === 'fulfilled') {
+      setShelters(
+          Array.isArray(shelterResult.value.data)
+              ? shelterResult.value.data
+              : []
+      );
+    } else {
+      nextErrors.shelters = 'Unable to load shelters.';
+    }
+
+    if (publishLive) {
+      if (weatherResult.status === 'fulfilled') {
+        setWeatherObservation(weatherResult.value.data);
+        setWeatherSource('live');
+        clearSimulatedWeather();
+      } else {
+        // Retain the last displayed observation and its truthful label.
+        nextErrors.weather = 'Unable to load live weather.';
+      }
+    }
+
     setErrors(nextErrors);
     setUpdatedAt(new Date());
     setLoading(false);
-  }, []);
+
+  }, [city]);
+
+
+  // AUTOMATIC REFRESH EVERY 45 SECONDS
 
   useEffect(() => {
-    const controller = new AbortController();
-    refresh(controller.signal);
-    const interval = setInterval(() => refresh(controller.signal), 45_000);
-    return () => { controller.abort(); clearInterval(interval); };
+    // After a manual Warnings submission, show its values on the first view;
+    // do not immediately overwrite them with the live request.
+    refresh({ publishLive: !showSimulationOnEntry.current });
+
+    const interval = setInterval(() => {
+      refresh();
+    }, 45_000);
+
+    return () => {
+      clearInterval(interval);
+      inFlightController.current?.abort();
+    };
+
   }, [refresh]);
 
   const cityWarnings = useMemo(() => warnings.filter(item => belongsToCity(item.location, city)), [warnings, city]);
   const cityShelters = useMemo(() => shelters.filter(item => belongsToCity(item.city, city)), [shelters, city]);
-  const latestObservation = useMemo(() => latestDetectedObservation(cityWarnings), [cityWarnings]);
+  const currentWeather = weatherObservation && belongsToCity(weatherObservation.location, city)
+    ? weatherObservation
+    : null;
   const sortedWarnings = useMemo(() => [...cityWarnings].sort((a, b) => Date.parse(b.observedAt || 0) - Date.parse(a.observedAt || 0)), [cityWarnings]);
 
   return <div className="dashboard">
@@ -79,22 +158,63 @@ export default function Dashboard() {
         <h1>Weather overview<span className="heading-period">.</span></h1>
         <p>Monitor stored weather detections and explore demonstration emergency resources.</p>
       </div>
+      <div className="dashboard-filters">
+
       <label className="city-picker"><span>Viewing location</span><span className="city-select-wrap"><Icon name="pin" size={17}/>
-        <select value={city} onChange={event => setCity(event.target.value)} aria-label="Select city">
+        <select value={city} onChange={event => {
+          showSimulationOnEntry.current = false;
+          setCity(event.target.value);
+        }} aria-label="Select city">
           {CITIES.map(name => <option key={name} value={name}>{name}, Alberta</option>)}
         </select><Icon name="chevronDown" size={16}/></span>
       </label>
     </div>
+      </div>
 
-    <div className="demo-notice" role="note"><Icon name="info" size={18}/>
-      <span><strong>Development dashboard.</strong> Weather values come from past synthetic hazard detections, not a live forecast. Shelters are fictional. Do not rely on this page for emergencies.</span>
+    <div className="demo-notice" role="note">
+      <Icon name="info" size={18}/>
+
+      {weatherSource === 'simulated' ? (
+        <span>
+          <strong>Weather monitoring dashboard.</strong>{' '}
+          Temperature and wind speed currently show the manually submitted
+          simulated observation, not a live forecast. Stored hazards and
+          shelters are demonstration data. Do not use this page for emergencies.
+        </span>
+      ) : (
+        <span>
+          <strong>Weather monitoring dashboard.</strong>{' '}
+          Current temperature and wind speed are retrieved from Open-Meteo.
+          Stored hazard detections and fictional shelters remain demonstration
+          data. This dashboard is not an official emergency warning service.
+        </span>
+      )}
     </div>
 
-    {(errors.warnings || errors.shelters) && <div className="dashboard-error" role="alert"><Icon name="warning" size={19}/><span>{[errors.warnings, errors.shelters].filter(Boolean).join(' ')}</span><button type="button" onClick={() => refresh()}>Retry</button></div>}
+    {(errors.warnings || errors.shelters || errors.weather) && <div className="dashboard-error" role="alert"><Icon name="warning" size={19}/><span>{[errors.warnings, errors.shelters, errors.weather].filter(Boolean).join(' ')}</span><button type="button" onClick={() => refresh()}>Retry</button></div>}
 
     <div className="stats-grid">
-      <StatCard icon="thermometer" label="Recorded temperature" value={formatReading(latestObservation?.temperatureC, '°C')} note={latestObservation ? 'At last stored hazard detection' : 'No hazard observation available'} tone="orange" />
-      <StatCard icon="wind" label="Recorded wind speed" value={formatReading(latestObservation?.windSpeedKmh, ' km/h')} note={latestObservation ? `Observed ${formatDate(latestObservation.observedAt)}` : 'No hazard observation available'} tone="blue" />
+      <StatCard
+          icon="thermometer"
+          label={weatherSource === 'simulated' ? 'Recorded temperature' : 'Current temperature'}
+          weatherSource={weatherSource}
+          value={formatReading(currentWeather?.temperatureC, '°C')}
+          note={currentWeather
+              ? `${weatherSource === 'simulated' ? 'Submitted' : 'Open-Meteo'} · ${formatDate(currentWeather.observedAt)}`
+              : 'Weather unavailable'}
+          tone="orange"
+      />
+
+      <StatCard
+          icon="wind"
+          label={weatherSource === 'simulated' ? 'Recorded wind speed' : 'Current wind speed'}
+          weatherSource={weatherSource}
+          value={formatReading(currentWeather?.windSpeedKmh, ' km/h')}
+          note={currentWeather
+              ? `Observed ${formatDate(currentWeather.observedAt)}`
+              : 'Weather unavailable'}
+          tone="blue"
+      />
       <StatCard icon="warning" label="Stored detections" value={errors.warnings ? '—' : cityWarnings.length} note="In latest 30 records across Alberta" tone="red" />
       <StatCard icon="shelter" label="Sample shelters" value={errors.shelters ? '—' : cityShelters.length} note="Fictional, not verified facilities" tone="green" />
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getWarnings, publishDemoWeather } from '../api.js';
+import { saveSimulatedWeather } from '../utils/weatherPreview.js';
 
 export default function Warnings() {
   const [hazards, setHazards] = useState([]);
@@ -28,8 +29,16 @@ export default function Warnings() {
     setNotice('');
     setSubmitting(true);
     try {
-      await publishDemoWeather({ location, temperatureC: Number(temperature), windSpeedKmh: Number(wind) });
-      setNotice('Synthetic observation queued in Kafka. The hazard detector and storage consumer process it asynchronously; select Refresh after a moment.');
+      const observation = {
+        location: location.trim(),
+        temperatureC: Number(temperature),
+        windSpeedKmh: Number(wind),
+        observedAt: new Date().toISOString(),
+        source: 'simulated'
+      };
+      await publishDemoWeather(observation);
+      saveSimulatedWeather(observation);
+      setNotice('Simulated weather queued in Kafka. Return to Dashboard to view it; manual or automatic dashboard refresh will restore live weather. Hazard detection runs asynchronously.');
     } catch (err) { setError(err.message); }
     finally { setSubmitting(false); }
   }
@@ -54,6 +63,13 @@ export default function Warnings() {
       {hazards.map(h => <li className="card" key={h.id}>
         <strong>{h.hazardType}</strong> — {h.location}
         <div>Observed: {new Date(h.observedAt).toLocaleString()}</div>
+        <div>
+          Source: {
+          h.source === 'live'
+              ? 'Open-Meteo (live)'
+              : 'Synthetic'
+        }
+        </div>
       </li>)}
     </ul>
   </>;
