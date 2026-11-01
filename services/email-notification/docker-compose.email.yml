@@ -1,0 +1,48 @@
+# Adds the email notification service (and a Mailpit test inbox) to the existing stack
+# WITHOUT editing the main docker-compose.yml. Run from the project root:
+#
+#   docker compose -f docker-compose.yml -f services/email-notification/docker-compose.email.yml up -d --build
+#
+# Relative paths below resolve from the project root (the folder of the first -f file).
+
+services:
+
+  # Catches every email sent over SMTP and shows it at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"   # web inbox
+    restart: unless-stopped
+
+  email-notification:
+    build:
+      context: .
+      dockerfile: services/email-notification/Dockerfile
+    # Email settings and secrets live in services/email-notification/.env (git-ignored).
+    env_file:
+      - path: services/email-notification/.env
+        required: false
+    environment:
+      KAFKA_BROKERS: kafka:19092
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      EMAIL_SERVICE_PORT: 3002
+    ports:
+      - "127.0.0.1:3002:3002"   # admin API: subscribers and delivery history
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3002/health > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: on-failure
