@@ -10,7 +10,14 @@ async function request(path, options = {}) {
 
 export const getWarnings = (options) => request('/api/warnings', options);
 export const getHistory = (options) => request('/api/history', options);
-export const getShelters = (options) => request('/api/shelters', options);
+/*export const getShelters = (options) => request('/api/shelters', options);*/
+export const getShelters = (city = '', options = {}) =>
+request(
+    `/api/shelters${
+        city ? `?city=${encodeURIComponent(city)}` : ''
+        }`,
+    options
+);
 export const publishDemoWeather = (weather) => request('/api/weather/demo', {
   method: 'POST', body: JSON.stringify(weather)
 });

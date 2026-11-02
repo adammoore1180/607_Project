@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { getHazards } from "./db.js";
 import { sendWeatherEvent } from "./kafka.js";
 import { getCurrentWeather } from "./liveWeather.js";
+import { getShelterDirectory } from "./shelters.js";
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
@@ -14,18 +15,53 @@ app.get("/api/health", (_req, res) => {
 });
 
 // Existing fictional shelter examples retained. No real emergency facilities are represented.
-const shelters = [
+
+/*const shelters = [
     // Coordinates are illustrative map markers only; NOT actual shelter locations.
     { id: "demo-shelter-001", name: "Demo Shelter A", city: "Calgary", isOpen: false, capacity: 50, accessible: false, latitude: 51.054, longitude: -114.084, locationSource: "synthetic" },
     { id: "demo-shelter-002", name: "Demo Shelter B", city: "Edmonton", isOpen: false, capacity: 70, accessible: false, latitude: 53.556, longitude: -113.505, locationSource: "synthetic" },
     { id: "demo-shelter-003", name: "Demo Shelter C", city: "Lethbridge", isOpen: true, capacity: 60, accessible: false, latitude: 49.6892, longitude: -112.801, locationSource: "synthetic" },
     { id: "demo-shelter-004", name: "Demo Shelter D", city: "Airdrie", isOpen: false, capacity: 87, accessible: false, latitude: 51.2817, longitude: -114.0244, locationSource: "synthetic" },
     { id: "demo-shelter-005", name: "Demo Shelter E", city: "Calgary", isOpen: true, capacity: 75, accessible: true, latitude: 51.014, longitude: -114.054, locationSource: "synthetic" }
-];
-app.get("/api/shelters", (req, res) => {
+];*/
+
+
+/*app.get("/api/shelters", (req, res) => {
     const city = typeof req.query.city === "string" ? req.query.city.trim().toLowerCase() : "";
     const results = city ? shelters.filter(s => s.city.toLowerCase() === city) : shelters;
     res.json({ data: results, count: results.length, source: "mock" });
+});*/
+
+// Published shelter occupancy data
+app.get("/api/shelters", async (req, res, next) => {
+    try {
+        const rawCity =
+            typeof req.query.city === "string"
+                ? req.query.city.trim()
+                : "";
+
+const city = rawCity
+    ? ["Calgary", "Edmonton", "Lethbridge", "Airdrie"]
+    .find(
+        value =>
+value.toLowerCase() ===
+rawCity.toLowerCase()
+) || rawCity
+    : "";
+
+const result = await getShelterDirectory(city);
+
+res.json(result);
+
+} catch (error) {
+    if (error.status === 400) {
+        return res.status(400).json({
+            error: error.message
+        });
+    }
+
+    next(error);
+}
 });
 
 // Read stored detected hazards (not official weather alerts).

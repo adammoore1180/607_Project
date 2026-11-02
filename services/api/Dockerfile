@@ -8,6 +8,7 @@ RUN npm ci --omit=dev
 
 COPY shared /app/shared
 COPY services/api/src ./src
+COPY services/api/data ./data
 
 EXPOSE 3001
 CMD ["node", "src/server.js"]

@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState  } from 'react';
+import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import Icon from './Icons.jsx';
@@ -28,7 +29,14 @@ function validCoordinate(lat, lon) {
     typeof lon === 'number' && Number.isFinite(lon) && Math.abs(lon) <= 180;
 }
 
-export default function DashboardMap({ city, shelters, warnings }) {
+export default function DashboardMap({ city, warnings ,shelters = [],
+    shelterInfo}) {
+
+  const [showShelters, setShowShelters] = useState(false);
+
+  useEffect(() => {
+    setShowShelters(false);
+  }, [city]);
   const mappedShelters = useMemo(() => shelters.filter(s => validCoordinate(s.latitude, s.longitude)), [shelters]);
 
   return <section className="dashboard-panel map-panel" aria-label={`Map of ${city}`}>
@@ -43,22 +51,50 @@ export default function DashboardMap({ city, shelters, warnings }) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {warnings.length > 0 && <CircleMarker center={CITY_CENTERS[city]} radius={53}
+        {warnings.length > 0 && <CircleMarker center={CITY_CENTERS[city]} radius={50}
           pathOptions={{ color: '#c54c35', fillColor: '#e45f48', fillOpacity: 0.75, weight: 3 }}>
           <Popup>
             <strong>{warnings.length} stored detection{warnings.length === 1 ? '' : 's'} — {city}</strong><br/>
             Approximate city center only. No hazard extent has been provided.
           </Popup>
         </CircleMarker>}
-        {mappedShelters.map(shelter => <Marker key={shelter.id} position={[shelter.latitude, shelter.longitude]} icon={shelterIcon}>
-          <Popup><strong>{shelter.name}</strong><br/>Fictional sample shelter — not a verified emergency facility.<br/>Capacity: {shelter.capacity ?? 'Unknown'}</Popup>
-        </Marker>)}
+        {shelters
+            .filter(s =>
+                Number.isFinite(s.latitude) &&
+                Number.isFinite(s.longitude)
+            )
+            .map(shelter => (
+                <CircleMarker
+                    key={shelter.id}
+                    center={[
+                      shelter.latitude,
+                      shelter.longitude
+                    ]}
+                    radius={6}
+                    pathOptions={{
+                      color: '#087f8c',
+                      fillColor: '#1faabc',
+                      fillOpacity: 1,
+                      weight: 2
+                    }}
+                >
+                  <Popup>
+                    <strong>{shelter.name}</strong>
+                    <p>Capacity: {shelter.capacity ?? 'N/A'}</p>
+                    <p>Overnight: {shelter.overnight ?? 'N/A'}</p>
+                    <small>
+                      Reported: {shelter.asOf}
+                      <br />
+                      Historical occupancy, not live availability.
+                    </small>
+                  </Popup>
+        </CircleMarker>))}
       </MapContainer>
       <div className="map-overlay-note"><Icon name="info" size={16}/><span>City-level detections only. No hazard boundary or route data is available.</span></div>
     </div>
     <div className="map-legend">
-      <span><i className="legend-dot hazard-dot"/>Detection (approx.)</span>
-      <span><i className="legend-dot shelter-dot"/>Fictional shelter</span>
+      <span><i className="legend-dot hazard-dot"/>Hazard Detection Area (approx.)</span>
+      <span><i className="legend-dot shelter-dot"/>Shelter Location</span>
       <span className="legend-subtext"><Icon name="layers" size={15}/> OpenStreetMap base layer</span>
     </div>
   </section>;

@@ -30,6 +30,24 @@ function StatCard({ icon, label, value, note, tone = 'blue', weatherSource }) {
   </div>;
 }
 
+function displayShelterDay(day) {
+  return day
+      ? new Date(
+      `${day.slice(0, 10)}T12:00:00Z`
+  ).toLocaleDateString('en-CA', {
+    dateStyle: 'medium',
+    timeZone: 'UTC'
+  })
+      : 'Unknown date';
+}
+
+function capacityText(value) {
+  return typeof value === 'number' &&
+  Number.isFinite(value)
+      ? value.toLocaleString('en-CA')
+      : 'Not reported';
+}
+
 export default function Dashboard() {
   const [initialSimulation] = useState(readSimulatedWeather);
   const [city, setCity] = useState(() =>
@@ -37,6 +55,7 @@ export default function Dashboard() {
   );
   const [warnings, setWarnings] = useState([]);
   const [shelters, setShelters] = useState([]);
+  const [shelterInfo, setShelterInfo] = useState(null);
   const [errors, setErrors] = useState({ warnings: '', shelters: '', weather: '' });
   const [loading, setLoading] = useState(true);
   const [updatedAt, setUpdatedAt] = useState(null);
@@ -63,7 +82,7 @@ export default function Dashboard() {
     const [warningResult, shelterResult, weatherResult] =
         await Promise.allSettled([
           getWarnings({ signal }),
-          getShelters({ signal }),
+          getShelters(city,{ signal }),
           // Load live data only on entry without a simulation, or on refresh.
           publishLive ? getLiveWeather(city, { signal }) : Promise.resolve(null)
         ]);
@@ -94,6 +113,7 @@ export default function Dashboard() {
               ? shelterResult.value.data
               : []
       );
+      setShelterInfo(shelterResult.value);
     } else {
       nextErrors.shelters = 'Unable to load shelters.';
     }
@@ -191,7 +211,7 @@ export default function Dashboard() {
       )}
     </div>
 
-    {(errors.warnings || errors.shelters || errors.weather) && <div className="dashboard-error" role="alert"><Icon name="warning" size={19}/><span>{[errors.warnings, errors.shelters, errors.weather].filter(Boolean).join(' ')}</span><button type="button" onClick={() => refresh()}>Retry</button></div>}
+    {(errors.warnings || errors.shelters || errors.weather) && <div className="dashboard-error" role="alert"><Icon name="warning" size={15}/><span>{[errors.warnings, errors.shelters, errors.weather].filter(Boolean).join(' ')}</span><button type="button" onClick={() => refresh()}>Retry</button></div>}
 
     <div className="stats-grid">
       <StatCard
@@ -216,18 +236,34 @@ export default function Dashboard() {
           tone="blue"
       />
       <StatCard icon="warning" label="Stored detections" value={errors.warnings ? '—' : cityWarnings.length} note="In latest 30 records across Alberta" tone="red" />
-      <StatCard icon="shelter" label="Sample shelters" value={errors.shelters ? '—' : cityShelters.length} note="Fictional, not verified facilities" tone="green" />
+      <StatCard
+          icon="shelter"
+          label="Reported shelters"
+          value={
+            errors.shelters
+                ? '—'
+                : cityShelters.length
+          }
+          note={
+            shelterInfo?.asOf
+            ? `Occupancy data: ${displayShelterDay(
+            shelterInfo.asOf
+            )}`
+            : 'Historical reports only'
+          }
+          tone="green"
+      />
     </div>
 
     <div className="dashboard-content-grid">
-      <DashboardMap city={city} warnings={cityWarnings} shelters={cityShelters}/>
+      <DashboardMap city={city} warnings={cityWarnings} shelters={cityShelters}  shelterInfo={shelterInfo}/>
       <section className="dashboard-panel detections-panel">
         <div className="panel-header"><div><div className="eyebrow">LATEST ACTIVITY</div><h2>Detected hazards</h2></div><span className="count-pill">{cityWarnings.length}</span></div>
         {loading && !updatedAt ? <div className="panel-empty"><div className="skeleton-line"/><div className="skeleton-line"/>Loading detections…</div>
           : errors.warnings ? <div className="panel-empty"><Icon name="warning" size={26}/><p>Detections are unavailable. Check that the API is running.</p></div>
           : sortedWarnings.length === 0 ? <div className="panel-empty"><span className="empty-symbol"><Icon name="cloud" size={27}/></span><strong>No stored detections</strong><p>No recent hazard detections are saved for {city}. This does not mean conditions are safe.</p></div>
           : <ul className="detection-list">{sortedWarnings.slice(0, 4).map(item => <li key={item.id} className="detection-item">
-              <span className={`detection-icon ${severityClass(item.hazardType)}`}><Icon name="warning" size={18}/></span>
+              <span className={`detection-icon ${severityClass(item.hazardType)}`}><Icon name="warning" size={10}/></span>
               <div className="detection-detail"><strong>{item.hazardType}</strong><small><Icon name="pin" size={12}/>{item.location}</small><time dateTime={item.observedAt}>{formatDate(item.observedAt)}</time></div>
               <span className={`risk-tag ${severityClass(item.hazardType)}`}>Demo</span>
             </li>)}</ul>}
@@ -242,11 +278,29 @@ export default function Dashboard() {
           : cityShelters.length === 0 ? <p className="empty-inline">No sample shelters listed for {city}.</p>
           : cityShelters.map(item => <div className="shelter-item" key={item.id}>
             <div className="shelter-tile"><Icon name="shelter" size={22}/></div>
-            <div className="shelter-description"><strong>{item.name}</strong><small><Icon name="pin" size={13}/>{item.city} · Fictional demo facility</small></div>
-            <div className="shelter-facts"><span className={`status-chip ${item.isOpen ? 'open' : 'closed'}`}><span/>{item.isOpen ? 'Demo open' : 'Demo closed'}</span><small>{Number.isFinite(item.capacity) ? `${item.capacity} sample spaces` : 'Capacity unknown'}</small></div>
-          </div>)}
+            <div className="shelter-description"><strong>{item.name}</strong><small><Icon name="pin" size={13}/>
+              {item.city} · Recorded {
+                displayShelterDay(item.asOf)
+              }</small></div>
+          <div className="shelter-facts">
+      <span className="status-chip neutral">
+        <span/>
+        {capacityText(item.recordedUnoccupied)}
+        {' '}calculated unused
+      </span>
+            <small>
+              Overnight: {capacityText(item.overnight)}
+              {' / '}
+              Capacity: {capacityText(item.capacity)}
+            </small>
+          </div>
+        </div>)}
       </div>
-      <div className="shelter-footnote"><Icon name="route" size={16}/>Route calculation and verified shelter locations are not yet connected.</div>
+      <div className="shelter-footnote">
+        <Icon name="info" size={16}/>
+        Calculated unused capacity is NOT confirmed bed
+        availability. Verify with the shelter operator.
+      </div>
     </section>
     <p className="dashboard-timestamp" role="status">{updatedAt ? `Dashboard last checked ${formatDate(updatedAt)}` : 'Connecting to dashboard services…'}</p>
   </div>;
