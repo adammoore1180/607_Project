@@ -16,8 +16,11 @@ app.get("/api/health", (_req, res) => {
 // Existing fictional shelter examples retained. No real emergency facilities are represented.
 const shelters = [
     // Coordinates are illustrative map markers only; NOT actual shelter locations.
-    { id: "demo-shelter-001", name: "Demo Shelter A", city: "Calgary", isOpen: true, capacity: 50, accessible: true, latitude: 51.054, longitude: -114.084, locationSource: "synthetic" },
-    { id: "demo-shelter-002", name: "Demo Shelter B", city: "Edmonton", isOpen: true, capacity: 100, accessible: false, latitude: 53.556, longitude: -113.505, locationSource: "synthetic" }
+    { id: "demo-shelter-001", name: "Demo Shelter A", city: "Calgary", isOpen: false, capacity: 50, accessible: false, latitude: 51.054, longitude: -114.084, locationSource: "synthetic" },
+    { id: "demo-shelter-002", name: "Demo Shelter B", city: "Edmonton", isOpen: false, capacity: 70, accessible: false, latitude: 53.556, longitude: -113.505, locationSource: "synthetic" },
+    { id: "demo-shelter-003", name: "Demo Shelter C", city: "Lethbridge", isOpen: true, capacity: 60, accessible: false, latitude: 49.6892, longitude: -112.801, locationSource: "synthetic" },
+    { id: "demo-shelter-004", name: "Demo Shelter D", city: "Airdrie", isOpen: false, capacity: 87, accessible: false, latitude: 51.2817, longitude: -114.0244, locationSource: "synthetic" },
+    { id: "demo-shelter-005", name: "Demo Shelter E", city: "Calgary", isOpen: true, capacity: 75, accessible: true, latitude: 51.014, longitude: -114.054, locationSource: "synthetic" }
 ];
 app.get("/api/shelters", (req, res) => {
     const city = typeof req.query.city === "string" ? req.query.city.trim().toLowerCase() : "";
