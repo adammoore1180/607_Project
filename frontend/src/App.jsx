@@ -22,16 +22,16 @@ export default function App() {
       </Route> */}
 
       {/* Private: the guard runs first, then the Layout, then the page */}
-      <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/shelters" element={<Shelters />} />
           <Route path="/warnings" element={<Warnings />} />
           <Route path="/locations" element={<Locations />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<Profile />} />
+          </Route>
           <Route path="/history" element={<AlertHistory />} />
         </Route>
-      </Route>
 
       {/* Anything unknown goes to "/", which redirects to /login if logged out */}
       <Route path="*" element={<Navigate to="/" replace />} />
