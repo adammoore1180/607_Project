@@ -42,6 +42,41 @@ a { color: #1970b2; }
 .page { width: 100%; max-width: 1530px; margin: 0 auto; padding: 30px clamp(20px,3.2vw,50px) 45px; flex: 1; }
 .app-footer { text-align: center; padding: 15px; font-size: 11px; color: #97a8b4; border-top: 1px solid #e8edf1; }
 .mobile-topbar, .mobile-nav { display: none; }
+/* Shelter page city dropdown ONLY */
+
+.shelter-city-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.shelter-city-picker span {
+  font-size: 15px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.shelter-city-picker select {
+  width: 100%;
+  min-width: 220px;
+  height: 46px;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  cursor: pointer;
+  outline: none;
+}
+
+.shelter-city-picker select:focus {
+  border-color: #087f8c;
+  box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.15);
+}
 
 /* Dashboard. */
 .dashboard-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
@@ -132,10 +167,123 @@ a { color: #1970b2; }
 .status-chip span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .status-chip.open { background: #ecf8ee; color: #3c9771; }
 .status-chip.closed { background: #fbeeee; color: #bf6565; }
+/* Historical shelter display */
+
+.status-chip.neutral {
+  background: #edf3f7;
+  color: #537384;
+}
+
+.shelter-data-note {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid #dae6eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #537384;
+  font-size: 13px;
+}
 .shelter-footnote { border-top: 1px solid #edf1f4; background: #fcfdfd; display: flex; align-items: center; gap: 9px; color: #8397a4; font-size: 11px; padding: 13px 22px; }
 .shelter-footnote svg { color: #6ba5af; flex: none; }
 .empty-inline { font-size: 12px; color: #8294a4; padding: 5px 0 18px; margin: 0; }
 .dashboard-timestamp { text-align: right; font-size: 10px; color: #99aab6; margin: 13px 0 0; }
+.map-shelter-control {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 500;
+  width: min(270px, calc(100% - 75px));
+}
+
+.map-shelter-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #dae5e9;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  box-shadow: 0 2px 8px #00000016;
+}
+
+.map-shelter-details {
+  margin-top: 8px;
+  padding: 14px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px #00000020;
+  max-height: 235px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.map-shelter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e7edef;
+}
+
+.map-shelter-item small {
+  color: #64748b;
+}
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.weather-source-label {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  margin-top: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.weather-source-label.live {
+  background: #e7f6ee;
+  color: #20764c;
+}
+
+.weather-source-label.simulated {
+  background: #fff0d7;
+  color: #986000;
+}
+
+@media (max-width: 720px) {
+  .dashboard-filters {
+    width: 100%;
+  }
+
+  .dashboard-filters .city-picker {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  .dashboard-filters .city-select-wrap {
+    width: 100%;
+  }
+
+  .dashboard-filters .city-select-wrap select {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
 
 /* Preserve the other existing application pages. */
 .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
@@ -149,6 +297,8 @@ a { color: #1970b2; }
 button:disabled { cursor: not-allowed; }
 .history-table { width: 100%; border-collapse: collapse; background: white; }
 .history-table th, .history-table td { padding: .7rem; text-align: left; border-bottom: 1px solid var(--line); }
+
+
 
 @media (max-width: 1180px) {
   .sidebar { width: 210px; flex-basis: 210px; }

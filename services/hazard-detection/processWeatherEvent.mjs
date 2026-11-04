@@ -18,6 +18,11 @@ export function processWeatherEvent(event) {
         eventType: "HazardDetected",
         eventId: randomUUID(),
         sourceEventId: event.eventId,
-        data: hazard
+        data: {
+                ...hazard,
+                source: event.data.source === "live"
+                  ? "live"
+                  : "simulated"
+              }
     }));
 }

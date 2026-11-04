@@ -23,7 +23,12 @@ export async function getHazards(limit = 30) {
                temperature_c AS "temperatureC",
                wind_speed_kmh AS "windSpeedKmh",
                observed_at AS "observedAt",
-               recorded_at AS "recordedAt"
+               recorded_at AS "recordedAt",
+CASE
+  WHEN payload #>> '{data,source}' = 'live'
+  THEN 'live'
+  ELSE 'simulated'
+END AS "source"
         FROM hazard_events
         ORDER BY recorded_at DESC, event_id DESC
         LIMIT $1
