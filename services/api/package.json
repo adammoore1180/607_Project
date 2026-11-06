@@ -6,6 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node --env-file=../../.env src/server.js",
+    "startX": "node --test services/hazard-detection/hazardTransitions.test.mjs",
     "dev": "node --env-file=../../.env --watch src/server.js"
   },
   "keywords": [],

@@ -382,3 +382,179 @@ button:disabled { cursor: not-allowed; }
   .login-main { place-items: start center; padding: 24px 14px 36px; }
   .login-card { padding: 26px 20px 22px; }
 }
+
+
+/* Expanded weather and risk overview */
+
+.weather-detail-panel,
+.risk-overview-panel {
+  margin-bottom: 20px;
+}
+
+.weather-details-grid,
+.risk-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+
+.weather-detail,
+.risk-overview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  min-width: 0;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.weather-detail span {
+  color: var(--text-muted, #64748b);
+  font-size: 0.83rem;
+}
+
+.weather-detail strong {
+  font-size: 1.22rem;
+}
+
+.risk-overview-item strong {
+  font-size: 0.92rem;
+}
+
+.risk-overview-state {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.risk-active {
+  color: #c2410c;
+}
+
+.risk-normal {
+  color: #15803d;
+}
+
+.risk-unknown {
+  color: var(--text-muted, #64748b);
+}
+
+.risk-disclaimer {
+  padding: 0 20px 20px;
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted, #64748b);
+}
+
+/* Demo weather form */
+
+.weather-demo-extra {
+  margin: 14px 0;
+}
+
+.weather-demo-extra summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.weather-demo-extra-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.weather-demo-extra-grid input {
+  width: 100%;
+}
+
+/* Tablet */
+
+@media (max-width: 800px) {
+  .weather-details-grid,
+  .risk-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .weather-details-grid,
+  .risk-overview-grid,
+  .weather-demo-extra-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Collapsible dashboard sections */
+
+.collapsible-panel {
+  overflow: hidden;
+}
+
+.collapsible-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  cursor: pointer;
+  user-select: none;
+  padding: 18px 20px;
+}
+
+/* Hide browser default arrow */
+.collapsible-heading::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-heading {
+  list-style: none;
+}
+
+/* Custom dropdown arrow */
+.collapsible-heading::after {
+  content: "⌄";
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+
+  transition: transform 0.2s ease;
+  margin-left: 12px;
+}
+
+/* Rotate arrow when expanded */
+.collapsible-panel[open] > .collapsible-heading::after {
+  transform: rotate(180deg);
+}
+
+/* Hover effect */
+.collapsible-heading:hover {
+  background: rgba(128, 128, 128, 0.05);
+}
+
+/* Keyboard accessibility */
+.collapsible-heading:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+.demo-form select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.demo-form select:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}

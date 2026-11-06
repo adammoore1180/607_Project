@@ -1,10 +1,10 @@
 import express from "express";
 import cors from "cors";
 import { randomUUID } from "node:crypto";
-import { getHazards } from "./db.js";
 import { sendWeatherEvent } from "./kafka.js";
 import { getCurrentWeather } from "./liveWeather.js";
 import { getShelterDirectory } from "./shelters.js";
+import {getActiveHazards, getHazards } from './db.js';
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
@@ -14,23 +14,130 @@ app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", service: "weather-sentry-api", timestamp: new Date().toISOString() });
 });
 
-// Existing fictional shelter examples retained. No real emergency facilities are represented.
+const OPTIONAL_NUMBERS = [
+    'apparentTemperatureC',
+    'humidityPercent',
+    'windGustKmh',
+    'windDirectionDegrees',
+    'precipitationMm',
+    'rainMm',
+    'snowfallCm',
+    'cloudCoverPercent',
+    'pressureHpa',
+    'visibilityM',
+    'rainLast24hMm',
+    'rainNext24hMm',
+    'snowNext24hCm',
+    'blizzardHoursNext24h',
+    'weatherCode'
+];
 
-/*const shelters = [
-    // Coordinates are illustrative map markers only; NOT actual shelter locations.
-    { id: "demo-shelter-001", name: "Demo Shelter A", city: "Calgary", isOpen: false, capacity: 50, accessible: false, latitude: 51.054, longitude: -114.084, locationSource: "synthetic" },
-    { id: "demo-shelter-002", name: "Demo Shelter B", city: "Edmonton", isOpen: false, capacity: 70, accessible: false, latitude: 53.556, longitude: -113.505, locationSource: "synthetic" },
-    { id: "demo-shelter-003", name: "Demo Shelter C", city: "Lethbridge", isOpen: true, capacity: 60, accessible: false, latitude: 49.6892, longitude: -112.801, locationSource: "synthetic" },
-    { id: "demo-shelter-004", name: "Demo Shelter D", city: "Airdrie", isOpen: false, capacity: 87, accessible: false, latitude: 51.2817, longitude: -114.0244, locationSource: "synthetic" },
-    { id: "demo-shelter-005", name: "Demo Shelter E", city: "Calgary", isOpen: true, capacity: 75, accessible: true, latitude: 51.014, longitude: -114.054, locationSource: "synthetic" }
-];*/
+app.post('/api/weather/demo', async (req, res, next) => {
+    const {
+        location,
+        temperatureC,
+        windSpeedKmh
+    } = req.body ?? {};
 
+if (
+    typeof location !== 'string' ||
+    !location.trim() ||
+    location.length > 120 ||
+    typeof temperatureC !== 'number' ||
+    !Number.isFinite(temperatureC) ||
+    typeof windSpeedKmh !== 'number' ||
+    !Number.isFinite(windSpeedKmh) ||
+    windSpeedKmh < 0
+) {
+    return res.status(400).json({
+        error: 'Invalid location, temperature or wind speed'
+    });
+}
 
-/*app.get("/api/shelters", (req, res) => {
-    const city = typeof req.query.city === "string" ? req.query.city.trim().toLowerCase() : "";
-    const results = city ? shelters.filter(s => s.city.toLowerCase() === city) : shelters;
-    res.json({ data: results, count: results.length, source: "mock" });
-});*/
+const extras = {};
+
+for (const name of OPTIONAL_NUMBERS) {
+    const value = req.body[name];
+
+    if (value === undefined || value === null) {
+        continue;
+    }
+
+    if (
+        typeof value !== 'number' ||
+        !Number.isFinite(value) ||
+        (
+            ['weatherCode', 'blizzardHoursNext24h']
+                .includes(name) &&
+            !Number.isInteger(value)
+        ) ||
+        (
+            name === 'humidityPercent' &&
+            (value < 0 || value > 100)
+        ) ||
+        (
+            [
+                'rainLast24hMm',
+                'rainNext24hMm',
+                'snowNext24hCm',
+                'blizzardHoursNext24h',
+                'visibilityM'
+            ].includes(name) &&
+            value < 0
+        )
+    ) {
+        return res.status(400).json({
+            error: `Invalid field ${name}`
+        });
+    }
+
+    extras[name] = value;
+}
+
+if (
+    req.body.hailCodeSupported !== undefined &&
+    typeof req.body.hailCodeSupported !== 'boolean'
+) {
+    return res.status(400).json({
+        error: 'hailCodeSupported must be boolean'
+    });
+}
+
+const event = {
+        eventType: 'WeatherDataReceived',
+        eventId: randomUUID(),
+
+        data: {
+            location: location.trim(),
+            temperatureC,
+            windSpeedKmh,
+            ...extras,
+
+        ...(
+            req.body.hailCodeSupported === true
+                ? { hailCodeSupported: true }
+                : {}
+            ),
+
+    observedAt: new Date().toISOString(),
+    source: 'simulated'
+}
+};
+
+try {
+    await sendWeatherEvent(event);
+
+    res.status(202).json({
+        status: 'queued',
+        eventId: event.eventId,
+        message:
+            'Weather queued. Only hazard state changes trigger notifications.'
+    });
+
+} catch (error) {
+    next(error);
+}
+});
 
 // Published shelter occupancy data
 app.get("/api/shelters", async (req, res, next) => {
@@ -65,18 +172,33 @@ res.json(result);
 });
 
 // Read stored detected hazards (not official weather alerts).
-app.get("/api/warnings", async (_req, res, next) => {
+app.get('/api/warnings', async (_req, res, next) => {
     try {
-        const results = await getHazards(30);
-        res.json({ data: results, count: results.length, source: "postgres", note: "Demo detections only" });
-    } catch (error) { next(error); }
+        const results = await getActiveHazards(50);
+
+res.json({
+    data: results,
+    count: results.length,
+    source: 'postgres',
+    note: 'Experimental risk indicators, not official alerts'
+});
+} catch (error) {
+    next(error);
+}
 });
 
-app.get("/api/history", async (_req, res, next) => {
+app.get('/api/history', async (_req, res, next) => {
     try {
         const results = await getHazards(100);
-        res.json({ data: results, count: results.length, source: "postgres" });
-    } catch (error) { next(error); }
+
+res.json({
+    data: results,
+    count: results.length,
+    source: 'postgres'
+});
+} catch (error) {
+    next(error);
+}
 });
 
 // Development-only simulator: submits synthetic observations to Kafka.
@@ -132,23 +254,111 @@ try {
 }
 });
 
-app.post("/api/weather/demo", async (req, res, next) => {
-    const { location, temperatureC, windSpeedKmh } = req.body ?? {};
-    if (typeof location !== "string" || !location.trim() || location.length > 120 ||
-        typeof temperatureC !== "number" || !Number.isFinite(temperatureC) ||
-        typeof windSpeedKmh !== "number" || !Number.isFinite(windSpeedKmh) || windSpeedKmh < 0) {
-        return res.status(400).json({ error: "Provide location, numeric temperatureC and nonnegative numeric windSpeedKmh." });
+app.post('/api/weather/demo', async (req, res, next) => {
+    const {
+        location,
+        temperatureC,
+        windSpeedKmh
+    } = req.body ?? {};
+
+if (
+    typeof location !== 'string' ||
+    !location.trim() ||
+    location.length > 120 ||
+    typeof temperatureC !== 'number' ||
+    !Number.isFinite(temperatureC) ||
+    typeof windSpeedKmh !== 'number' ||
+    !Number.isFinite(windSpeedKmh) ||
+    windSpeedKmh < 0
+) {
+    return res.status(400).json({
+        error: 'Invalid location, temperature or wind speed'
+    });
+}
+
+const extras = {};
+
+for (const name of OPTIONAL_NUMBERS) {
+    const value = req.body[name];
+
+    if (value === undefined || value === null) {
+        continue;
     }
 
-    const event = {
-        eventType: "WeatherDataReceived",
+    if (
+        typeof value !== 'number' ||
+        !Number.isFinite(value) ||
+        (
+            ['weatherCode', 'blizzardHoursNext24h']
+                .includes(name) &&
+            !Number.isInteger(value)
+        ) ||
+        (
+            name === 'humidityPercent' &&
+            (value < 0 || value > 100)
+        ) ||
+        (
+            [
+                'rainLast24hMm',
+                'rainNext24hMm',
+                'snowNext24hCm',
+                'blizzardHoursNext24h',
+                'visibilityM'
+            ].includes(name) &&
+            value < 0
+        )
+    ) {
+        return res.status(400).json({
+            error: `Invalid field ${name}`
+        });
+    }
+
+    extras[name] = value;
+}
+
+if (
+    req.body.hailCodeSupported !== undefined &&
+    typeof req.body.hailCodeSupported !== 'boolean'
+) {
+    return res.status(400).json({
+        error: 'hailCodeSupported must be boolean'
+    });
+}
+
+const event = {
+        eventType: 'WeatherDataReceived',
         eventId: randomUUID(),
-        data: { location: location.trim(), temperatureC, windSpeedKmh, observedAt: new Date().toISOString(), source: "simulated" }
-    };
-    try {
-        await sendWeatherEvent(event);
-        res.status(202).json({ status: "queued", eventId: event.eventId, message: "Synthetic weather data queued for hazard detection." });
-    } catch (error) { next(error); }
+
+        data: {
+            location: location.trim(),
+            temperatureC,
+            windSpeedKmh,
+            ...extras,
+
+        ...(
+            req.body.hailCodeSupported === true
+                ? { hailCodeSupported: true }
+                : {}
+            ),
+
+    observedAt: new Date().toISOString(),
+    source: 'simulated'
+}
+};
+
+try {
+    await sendWeatherEvent(event);
+
+    res.status(202).json({
+        status: 'queued',
+        eventId: event.eventId,
+        message:
+            'Weather queued. Only hazard state changes trigger notifications.'
+    });
+
+} catch (error) {
+    next(error);
+}
 });
 
 app.use((_req, res) => res.status(404).json({ error: "Route not found" }));

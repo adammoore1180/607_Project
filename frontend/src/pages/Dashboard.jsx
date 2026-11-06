@@ -8,6 +8,52 @@ import { clearSimulatedWeather, readSimulatedWeather } from '../utils/weatherPre
 
 const CITIES = ['Calgary', 'Edmonton','Lethbridge','Airdrie'];
 
+const RISK_TYPES = [
+  {
+    type: 'Heavy snowfall forecast',
+    label: 'Heavy snow',
+    available: w =>
+        Number.isFinite(w?.snowNext24hCm)
+},
+{
+  type: 'Blizzard-like conditions forecast',
+      label: 'Blizzard-like',
+    available: w =>
+    Number.isFinite(w?.blizzardHoursNext24h)
+},
+{
+  type: 'Elevated fire-weather conditions',
+      label: 'Fire weather',
+    available: w =>
+    Number.isFinite(w?.humidityPercent) &&
+  Number.isFinite(w?.rainLast24hMm)
+},
+{
+  type: 'Rainfall-related flood potential',
+      label: 'Flood potential',
+    available: w =>
+    Number.isFinite(w?.rainNext24hMm)
+},
+{
+  type: 'Hail indicated',
+      label: 'Hail',
+    available: w =>
+    w?.hailCodeSupported === true
+},
+{
+  type: 'Freezing rain indicated',
+      label: 'Freezing rain',
+    available: w =>
+    Number.isInteger(w?.weatherCode)
+},
+{
+  type: 'Thunderstorm indicated',
+      label: 'Thunderstorms',
+    available: w =>
+    Number.isInteger(w?.weatherCode)
+}
+];
+
 function formatDate(date) {
   if (!date || !Number.isFinite(Date.parse(date))) return 'Unknown time';
   return new Date(date).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' });
@@ -159,6 +205,9 @@ export default function Dashboard() {
   const currentWeather = weatherObservation && belongsToCity(weatherObservation.location, city)
     ? weatherObservation
     : null;
+  const displayedRiskWarnings = cityWarnings.filter(
+      item => item.source === weatherSource
+  );
   const sortedWarnings = useMemo(() => [...cityWarnings].sort((a, b) => Date.parse(b.observedAt || 0) - Date.parse(a.observedAt || 0)), [cityWarnings]);
 
   return <div className="dashboard">
@@ -254,6 +303,142 @@ export default function Dashboard() {
           tone="green"
       />
     </div>
+
+
+    <details
+        className="dashboard-panel weather-detail-panel collapsible-panel"
+        open
+    >
+      <summary className="panel-header collapsible-heading">
+        <div>
+          <div className="eyebrow">
+            WEATHER CONDITIONS
+          </div>
+          <h2>Additional weather measurements</h2>
+        </div>
+
+        <span className="map-city-label">
+      {weatherSource === 'simulated'
+          ? 'Simulation'
+          : 'Open-Meteo'}
+    </span>
+      </summary>
+
+      <div className="weather-details-grid">
+        {[
+          [
+            'Feels like',
+            currentWeather?.apparentTemperatureC,
+          '°C'
+        ],
+          [
+          'Relative humidity',
+          currentWeather?.humidityPercent,
+          '%'
+          ],
+          [
+          'Wind gusts',
+          currentWeather?.windGustKmh,
+          ' km/h'
+          ],
+          [
+          'Visibility',
+          currentWeather?.visibilityM,
+          ' m'
+          ],
+          [
+          'Cloud cover',
+          currentWeather?.cloudCoverPercent,
+          '%'
+          ],
+          [
+          'Sea-level pressure',
+          currentWeather?.pressureHpa,
+          ' hPa'
+          ],
+          [
+          'Rain forecast · 24h',
+          currentWeather?.rainNext24hMm,
+          ' mm'
+          ],
+          [
+          'Snow forecast · 24h',
+          currentWeather?.snowNext24hCm,
+          ' cm'
+          ]
+          ].map(([label, value, unit]) => (
+          <div className="weather-detail" key={label}>
+          <span>{label}</span>
+
+          <strong>
+          {formatReading(value, unit)}
+          </strong>
+          </div>
+          ))}
+      </div>
+    </details>
+
+    <details
+        className="dashboard-panel risk-overview-panel collapsible-panel"
+        open
+    >
+      <summary className="panel-header collapsible-heading">
+        <div>
+          <div className="eyebrow">
+            EXPERIMENTAL RISK SCREENING
+          </div>
+          <h2>Hazard overview</h2>
+        </div>
+      </summary>
+
+      <div className="risk-overview-grid">
+        {RISK_TYPES.map(risk => {
+          const detected = displayedRiskWarnings.find(
+              item => item.hazardType === risk.type
+          );
+
+          const assessed = risk.available(currentWeather);
+
+          const label = detected
+              ? detected.severity === 'warning'
+              ? 'Warning threshold'
+              : 'Watch threshold'
+              : assessed
+              ? 'No active detection recorded'
+              : 'Not assessed';
+
+          return (
+              <div
+                  className="risk-overview-item"
+                  key={risk.type}
+              >
+                <strong>{risk.label}</strong>
+
+                <span
+                    className={`risk-overview-state ${
+                        detected
+                            ? 'risk-active'
+                            : assessed
+                            ? 'risk-normal'
+                            : 'risk-unknown'
+                        }`}
+                >
+            {label}
+          </span>
+              </div>
+          );
+        })}
+      </div>
+
+      <p className="risk-disclaimer">
+        Risk thresholds are illustrative, not official alerts.
+        Missing observations are not treated as safe.
+        Hail is not assessed from Alberta Open-Meteo
+        weather codes.
+      </p>
+    </details>
+
+
 
     <div className="dashboard-content-grid">
       <DashboardMap city={city} warnings={cityWarnings} shelters={cityShelters}  shelterInfo={shelterInfo}/>

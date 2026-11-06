@@ -1,134 +1,121 @@
+import { Kafka } from 'kafkajs';
+import pg from 'pg';
 
-import { Kafka } from "kafkajs";
-import { processWeatherEvent } from "./processWeatherEvent.mjs";
+import { createHazardStateSql }
+  from '../../shared/hazardSchema.mjs';
+
+import {
+  recordWeatherState,
+  flushHazardOutbox
+} from './hazardState.mjs';
+
+const pool = new pg.Pool({
+  host: process.env.POSTGRES_HOST || '127.0.0.1',
+  port: Number(process.env.POSTGRES_PORT || 5432),
+  user: process.env.POSTGRES_USER,
+  password: process.env.POSTGRES_PASSWORD,
+  database: process.env.POSTGRES_DB
+});
 
 const kafka = new Kafka({
-    clientId: "weather-sentry-hazard-detection",
-    brokers: (process.env.KAFKA_BROKERS || "localhost:9092").split(",")
+  clientId: 'weather-sentry-hazard-detection',
+  brokers: (
+    process.env.KAFKA_BROKERS ||
+    'localhost:9092'
+  ).split(',')
 });
 
 const consumer = kafka.consumer({
-    groupId: "hazard-detection-group"
+  groupId: 'hazard-detection-group'
 });
 
 const producer = kafka.producer();
 
-let shuttingDown = false;
-let producerConnected = false;
-let consumerConnected = false;
-let consumerStarted = false;
+let stopping = false;
+let pollTimer;
+let flushing = false;
 
-async function shutdown(signal) {
-    if (shuttingDown) {
-        return;
-    }
+async function flush() {
+  if (flushing || stopping) return;
 
-    shuttingDown = true;
-    console.log(`\n${signal} received. Shutting down...`);
+  flushing = true;
 
-    if (consumerStarted) {
-        try {
-            await consumer.stop();
-            console.log("Consumer stopped.");
-        } catch (error) {
-            console.error("Error stopping consumer:", error);
-        }
-    }
-
-    if (consumerConnected) {
-        try {
-            await consumer.disconnect();
-            console.log("Consumer disconnected.");
-        } catch (error) {
-            console.error("Error disconnecting consumer:", error);
-        }
-    }
-
-    if (producerConnected) {
-        try {
-            await producer.disconnect();
-            console.log("Producer disconnected.");
-        } catch (error) {
-            console.error("Error disconnecting producer:", error);
-        }
-    }
-
-    console.log("Shutdown complete.");
+  try {
+    await flushHazardOutbox(pool, producer);
+  } finally {
+    flushing = false;
+  }
 }
 
-process.once("SIGINT", () => {
-    shutdown("SIGINT").catch(error => {
-        console.error("Shutdown failed:", error);
-        process.exitCode = 1;
-    });
+async function shutdown() {
+  if (stopping) return;
+
+  stopping = true;
+  clearInterval(pollTimer);
+
+  await consumer.disconnect().catch(console.error);
+  await producer.disconnect().catch(console.error);
+  await pool.end();
+}
+
+process.once('SIGINT', () => {
+  shutdown().catch(console.error);
 });
 
-process.once("SIGTERM", () => {
-    shutdown("SIGTERM").catch(error => {
-        console.error("Shutdown failed:", error);
-        process.exitCode = 1;
-    });
+process.once('SIGTERM', () => {
+  shutdown().catch(console.error);
 });
 
 async function start() {
-    await producer.connect();
-    producerConnected = true;
+  // Create state tables if necessary.
+  await pool.query(createHazardStateSql);
 
-    await consumer.connect();
-    consumerConnected = true;
+  await producer.connect();
+  await consumer.connect();
 
-    // Topic created by infra/kafka/create-topics.sh; the API publishes demo weather here.
-    await consumer.subscribe({
-        topic: "weather.observations.raw",
-        fromBeginning: true
-    });
+  await consumer.subscribe({
+    topic: 'weather.observations.raw',
+    fromBeginning: true
+  });
 
-    console.log("Hazard Detection is listening for weather events...");
+  // Retry pending events after a restart.
+  await flush();
 
-    consumerStarted = true;
+  // Retry unsent notifications every five seconds.
+  pollTimer = setInterval(() => {
+    flush().catch(error =>
+      console.error('Outbox retry failed:', error)
+    );
+  }, 5000);
 
-    await consumer.run({
-        eachMessage: async ({ message }) => {
-            try {
-                const weatherEvent = JSON.parse(
-                    message.value.toString()
-                );
+  console.log(
+    'Hazard detector running with persistent state'
+  );
 
-                console.log("Received weather event:", weatherEvent);
+  await consumer.run({
+    eachMessage: async ({ message }) => {
+      const event = JSON.parse(
+        message.value.toString()
+      );
 
-                const hazardEvents = processWeatherEvent(weatherEvent);
+      const result = await recordWeatherState(
+        pool,
+        event
+      );
 
-                for (const hazardEvent of hazardEvents) {
-                    await producer.send({
-                        topic: "hazards.detected",
-                        messages: [
-                            {
-                                key: hazardEvent.data.location,
-                                value: JSON.stringify(hazardEvent)
-                            }
-                        ]
-                    });
+      console.log(
+        `Weather processed: ${result.published} transitions, ` +
+        `skipped=${result.skipped}`
+      );
 
-                    console.log(
-                        "Published hazard:",
-                        hazardEvent.data.hazardType
-                    );
-                }
-
-                if (hazardEvents.length === 0) {
-                    console.log("No hazards detected.");
-                }
-            } catch (error) {
-                console.error("Failed to process weather event:", error);
-                throw error;
-            }
-        }
-    });
+      // Failed publishing leaves events in the outbox.
+      await flush();
+    }
+  });
 }
 
 start().catch(async error => {
-    console.error("Hazard Detection service failed:", error);
-
-    await shutdown("Startup failure");
-    process.exitCode = 1;
+  console.error('Hazard detection failed:', error);
+  await shutdown();
+  process.exitCode = 1;
 });

@@ -8,4 +8,6 @@ RUN npm ci --omit=dev
 
 COPY services/hazard-detection/*.mjs ./
 
+COPY shared /app/shared
+
 CMD ["node", "hazardDetectionService.mjs"]
