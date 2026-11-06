@@ -1,0 +1,50 @@
+[
+  {
+    "city": "Calgary",
+    "name": "Alpha House",
+    "latitude": 51.03818,
+    "longitude": -114.06049
+  },
+  {
+    "city": "Calgary",
+    "name": "Brenda’s House",
+    "latitude": 51.0369,
+    "longitude": -114.1286
+  },
+  {
+    "city": "Calgary",
+    "name": "Riverfront - Combined",
+    "latitude": 51.0478,
+    "longitude": -114.0531
+  },
+  {
+    "city": "Calgary",
+    "name": "Centre of Hope",
+    "latitude": 51.0446,
+    "longitude": -114.0549
+  },
+  {
+    "city": "Edmonton",
+    "name": "WEAC",
+    "latitude": 53.5436,
+    "longitude":  -113.4862
+  },
+  {
+    "city": "Edmonton",
+    "name": "Mustard Seed - Neighbourhood Centre",
+    "latitude": 53.5171,
+    "longitude":  -113.4906
+  },
+  {
+    "city": "Lethbridge",
+    "name": "Lethbridge Wellness Shelter - Emergency",
+    "latitude": 49.70126,
+    "longitude": -112.83549
+  },
+  {
+    "city": "Lethbridge",
+    "name": "Lethbridge Stabilization Centre - Emergency",
+    "latitude": 49.6994,
+    "longitude":  -112.8227
+  }
+]
