@@ -118,6 +118,8 @@ services:
       PORT: 3001
       CORS_ORIGIN: http://localhost:5173
       WEATHER_POLL_INTERVAL_MS: 900000
+      GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "127.0.0.1:3001:3001"
     depends_on: *backend-depends
