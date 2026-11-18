@@ -5,10 +5,13 @@ import { sendWeatherEvent } from "./kafka.js";
 import { getCurrentWeather } from "./liveWeather.js";
 import { getShelterDirectory } from "./shelters.js";
 import {getActiveHazards, getHazards } from './db.js';
+import authRoutes from './auth.js';
+
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
 app.use(express.json());
+app.use('/api', authRoutes);
 
 app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", service: "weather-sentry-api", timestamp: new Date().toISOString() });
