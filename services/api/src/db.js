@@ -5,6 +5,8 @@ import {
     createHazardStateSql
 } from '../../../shared/hazardSchema.mjs';
 
+import { createUserTableSql } from '../../../shared/userSchema.mjs';
+
 export const db = new pg.Pool({
     host: process.env.POSTGRES_HOST || '127.0.0.1',
     port: Number(process.env.POSTGRES_PORT || 5432),
@@ -16,6 +18,7 @@ export const db = new pg.Pool({
 export async function initializeDatabase() {
     await db.query(createHazardTableSql);
     await db.query(createHazardStateSql);
+    await db.query(createUserTableSql);
 
     console.log('PostgreSQL hazard tables ready');
 }

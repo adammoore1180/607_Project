@@ -2,16 +2,20 @@ import { NavLink, Outlet } from 'react-router-dom';
 import Icon from './Icons.jsx';
 import { TOKEN_KEY } from '../api.js'
 
-const links = [
-  { to: '/', label: 'Overview', icon: 'dashboard' },
-  { to: '/warnings', label: 'Warnings', icon: 'warning' },
-  { to: '/shelters', label: 'Shelters', icon: 'shelter' },
-  { to: '/locations', label: 'Locations', icon: 'pin' },
-  { to: '/history', label: 'History', icon: 'clock' },
-  { to: '/profile', label: (localStorage.getItem(TOKEN_KEY)?'Profile':'Login'), icon: 'user' },
-];
 
 export default function Layout() {
+  const loggedIn = Boolean(localStorage.getItem(TOKEN_KEY));
+
+  const links = [
+    { to: '/', label: 'Overview', icon: 'dashboard' },
+    { to: '/warnings', label: 'Warnings', icon: 'warning' },
+    { to: '/shelters', label: 'Shelters', icon: 'shelter' },
+    { to: '/locations', label: 'Locations', icon: 'pin' },
+    { to: '/history', label: 'History', icon: 'clock' },
+    { to: '/profile', label: loggedIn ? 'Profile' : 'Login', icon: 'user' },
+  ];
+
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand">
