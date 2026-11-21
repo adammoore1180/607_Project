@@ -8,6 +8,7 @@ import Locations from './pages/Locations.jsx';
 import Profile from './pages/Profile.jsx';
 import AlertHistory from './pages/AlertHistory.jsx';
 import Login from './pages/Login.jsx';
+import Messages from './pages/Messages.jsx';
 // import CompleteProfile from './pages/CompleteProfile.jsx';  // add when you build it
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/locations" element={<Locations />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<Profile />} />
+            <Route path="/messages" element={<Messages />} />
           </Route>
           <Route path="/history" element={<AlertHistory />} />
         </Route>

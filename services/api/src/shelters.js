@@ -64,6 +64,19 @@ function attachCoordinates(shelter) {
 };
 }
 
+export function getRoutableShelterLocations(city = "") {
+    return SHELTER_LOCATIONS
+          .filter(l => (!city || l.city === city) &&
+        Number.isFinite(l.latitude) && Number.isFinite(l.longitude))
+      .map(l => ({
+       id: shelterKey(l.city, l.name),
+            name: l.name,
+            city: l.city,
+            latitude: l.latitude,
+            longitude: l.longitude,
+          }));
+}
+
 function nonNegativeNumber(value) {
   if (value === null || value === undefined || value === '') return null;
   const number = Number(value);

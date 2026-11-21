@@ -12,6 +12,7 @@ export default function Layout() {
     { to: '/shelters', label: 'Shelters', icon: 'shelter' },
     { to: '/locations', label: 'Locations', icon: 'pin' },
     { to: '/history', label: 'History', icon: 'clock' },
+    { to: '/messages', label: 'Messages', icon: 'mail' },
     { to: '/profile', label: loggedIn ? 'Profile' : 'Login', icon: 'user' },
   ];
 
