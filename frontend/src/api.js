@@ -16,6 +16,7 @@ async function request(path, options = {}) {
 export const TOKEN_KEY = 'ws_token';
 export const getWarnings = (options) => request('/api/warnings', options);
 export const getHistory = (options) => request('/api/history', options);
+export const getMe = (options = {}) => request('/api/me', options);
 /*export const getShelters = (options) => request('/api/shelters', options);*/
 export const getShelters = (city = '', options = {}) =>
 request(
@@ -36,4 +37,32 @@ request('/api/weather/live', {
         ...options,
     method: 'POST',
     body: JSON.stringify({ city })
+});
+
+
+export const sendEmailMessage = ({ subject, message }) =>
+request('/api/messages/email', {
+    method: 'POST',
+    body: JSON.stringify({ subject, message }),
+});
+
+export const getAlertSubscription = (options = {}) =>
+request('/api/alert-subscription', options);
+
+export const saveAlertSubscription = ({ city, enabled }) =>
+request('/api/alert-subscription', {
+       method: 'PUT',
+        body: JSON.stringify({ city, enabled }),
+});
+
+export const compareShelterRoutes = ({ address, city, mode }) =>
+request('/api/routes/compare', {
+        method: 'POST',
+        body: JSON.stringify({ address, city, mode }),
+});
+
+export const getShelterDirections = ({ origin, shelterId, city, mode }) =>
+request('/api/routes/directions', {
+        method: 'POST',
+        body: JSON.stringify({ origin, shelterId, city, mode }),
 });

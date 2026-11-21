@@ -3,7 +3,6 @@ export const hazardThresholds = {
     extremeHeatC: 35,
     extremeColdC: -30,
     highWindKmh: 70,
-    highWindKmh: 70,
     heavySnowWatchCm24h: 15,
     heavySnowWarningCm24h: 25,
     blizzardWindKmh: 40,

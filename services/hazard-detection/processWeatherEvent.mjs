@@ -80,7 +80,7 @@ export function processWeatherEvent(
       eventType,
       eventId,
       sourceEventId: event.eventId,
-
+      raisedAt: new Date().toISOString(),
       data: {
         hazardType,
         location: data.location,

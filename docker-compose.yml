@@ -120,6 +120,9 @@ services:
       WEATHER_POLL_INTERVAL_MS: 900000
       GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
       JWT_SECRET: ${JWT_SECRET}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      ORS_API_KEY: ${ORS_API_KEY:-}
     ports:
       - "127.0.0.1:3001:3001"
     depends_on: *backend-depends
@@ -140,6 +143,23 @@ services:
       dockerfile: services/hazard-detection/Dockerfile
     environment: *backend-env
     depends_on: *backend-depends
+    restart: on-failure
+
+  # EMAIL NOTIFICATIONS (hazards.detected -> queue -> Resend email)
+  notification:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    environment:
+      <<: *backend-env
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:5173}
+      ENABLE_DEMO_EMAIL_ALERTS: ${ENABLE_DEMO_EMAIL_ALERTS:-false}
+    depends_on:
+      <<: *backend-depends
+      api:
+        condition: service_healthy
     restart: on-failure
 
   # WARNING STORAGE (hazards.detected -> PostgreSQL)
