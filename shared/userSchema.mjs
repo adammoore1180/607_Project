@@ -13,4 +13,8 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_login_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Add the column to new and existing databases without resetting user data.
+-- The home city is stored in city. An empty array means no additional cities.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS notification_cities TEXT[] NOT NULL DEFAULT '{}';
 `;

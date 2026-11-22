@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
-import { loginWithGoogle, TOKEN_KEY } from '../api.js';
+import { clearSession, loginWithGoogle } from '../api.js';
 import Icon from '../components/Icons.jsx';
 
 const FEATURES = [
@@ -10,8 +10,8 @@ const FEATURES = [
   { icon: 'route', title: 'A route to safety', text: 'Directions included with every alert.' },
 ];
 
-export default function Login() {
-  const navigate = useNavigate();
+export default function Login({ session, onSignIn }) {
+  const { status, user } = session;
   const location = useLocation();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,16 +20,16 @@ export default function Login() {
   const from = location.state?.from?.pathname || '/';
   const missingClientId = !import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-  // Already logged in: skip the login page.
-  if (localStorage.getItem(TOKEN_KEY)) return <Navigate to="/" replace />;
+  if (status === 'signed-in') {
+    return <Navigate to={user.profileComplete ? from : '/complete-profile'} replace />;
+  }
 
   async function handleGoogleSuccess(response) {
     setError('');
     setBusy(true);
     try {
-      const { token, profileComplete } = await loginWithGoogle(response.credential);
-      localStorage.setItem(TOKEN_KEY, token);
-      navigate(profileComplete ? from : '/complete-profile', { replace: true });
+      const { token, user } = await loginWithGoogle(response.credential);
+      onSignIn(token, user);
     } catch (err) {
       setError(err.message || 'Sign-in failed. Please try again.');
     } finally {
@@ -70,7 +70,9 @@ export default function Login() {
             and ask for a few more details, like your phone number and city.
           </p>
 
-          {missingClientId ? (
+          {status === 'checking' ? (
+            <p className="login-status" role="status">Checking sign-in…</p>
+          ) : missingClientId ? (
             <div className="dashboard-error" role="alert">
               <Icon name="warning" size={17} />
               Google sign-in is not set up. Add VITE_GOOGLE_CLIENT_ID and restart the frontend.
@@ -94,6 +96,10 @@ export default function Login() {
               <Icon name="warning" size={17} />
               {error}
             </div>
+          )}
+
+          {!busy && (
+            <Link className="login-guest-link" to="/" replace onClick={clearSession}>Continue as guest</Link>
           )}
 
           <div className="demo-notice">

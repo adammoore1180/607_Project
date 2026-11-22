@@ -10,8 +10,9 @@ import { Router } from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import { db } from "./db.js";
+import { coordinates } from "./liveWeather.js";
 
-// Keep in sync with the city dropdown in the React app.
+// Keep accepting previously supported home cities outside live weather coverage.
 export const ALBERTA_CITIES = [
     "Airdrie", "Banff", "Brooks", "Calgary", "Camrose", "Canmore", "Chestermere",
     "Cold Lake", "Edmonton", "Fort McMurray", "Grande Prairie", "Lethbridge",
@@ -43,6 +44,7 @@ export function toPublicUser(row) {
         city: row.city,
         latitude: row.latitude,
         longitude: row.longitude,
+        notificationCities: row.notification_cities,
         profileComplete: Boolean(row.phone && row.city)
     };
 }
@@ -131,15 +133,28 @@ router.get("/me", requireAuth, async (req, res, next) => {
     } catch (error) { next(error); }
 });
 
-// PUT /api/me   body: { phone, city, name?, latitude?, longitude? }   (requires login)
+// PUT /api/me   body: { phone, city, name?, latitude?, longitude?, notificationCities? }
 router.put("/me", requireAuth, async (req, res, next) => {
-    const { phone, city, name, latitude, longitude } = req.body ?? {};
+    const { phone, city, name, latitude, longitude, notificationCities } = req.body ?? {};
 
     const cleanPhone = normalizePhone(phone);
     if (!cleanPhone) return res.status(400).json({ error: "Enter a valid 10-digit Canadian phone number." });
 
     const cleanCity = canonicalCity(city);
     if (!cleanCity) return res.status(400).json({ error: "Choose a city in Alberta from the list." });
+
+    // An omitted list keeps saved selections. An empty list clears them.
+    let cleanNotificationCities = null;
+    if (notificationCities !== undefined) {
+        if (!Array.isArray(notificationCities)) {
+            return res.status(400).json({ error: "Additional alert cities must be a list." });
+        }
+        const cities = notificationCities.map(canonicalCity);
+        if (cities.some(city => !city || !Object.hasOwn(coordinates, city))) {
+            return res.status(400).json({ error: "Choose additional alert cities from the monitored locations." });
+        }
+        cleanNotificationCities = [...new Set(cities)];
+    }
 
     let cleanName = null;
     if (name !== undefined) {
@@ -149,7 +164,7 @@ router.put("/me", requireAuth, async (req, res, next) => {
         cleanName = name.trim();
     }
 
-    // Location is optional, but latitude and longitude must come together.
+    // A caller can send explicit nulls to clear the saved route origin.
     const hasLat = latitude !== undefined && latitude !== null;
     const hasLng = longitude !== undefined && longitude !== null;
     if (hasLat !== hasLng) return res.status(400).json({ error: "Provide both latitude and longitude, or neither." });
@@ -158,14 +173,23 @@ router.put("/me", requireAuth, async (req, res, next) => {
         return res.status(400).json({ error: "Location is not valid." });
     }
 
+    const coordinatesOmitted = latitude === undefined && longitude === undefined;
+
     try {
+        // Profile edits preserve saved coordinates unless the caller supplies them.
         const { rows } = await db.query(
             `UPDATE users
                 SET phone = $2, city = $3, name = COALESCE($4, name),
-                    latitude = $5, longitude = $6
+                    latitude = CASE WHEN $8 THEN latitude ELSE $5 END,
+                    longitude = CASE WHEN $8 THEN longitude ELSE $6 END,
+                    notification_cities = array_remove(COALESCE($7::text[], notification_cities), $3)
               WHERE id = $1
           RETURNING *`,
-            [req.userId, cleanPhone, cleanCity, cleanName, hasLat ? latitude : null, hasLng ? longitude : null]
+            [
+                req.userId, cleanPhone, cleanCity, cleanName,
+                latitude ?? null, longitude ?? null,
+                cleanNotificationCities, coordinatesOmitted
+            ]
         );
         if (!rows[0]) return res.status(401).json({ error: "Account not found. Please log in again." });
         res.json(toPublicUser(rows[0]));

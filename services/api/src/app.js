@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import { randomUUID } from "node:crypto";
 import { sendWeatherEvent } from "./kafka.js";
-import { getCurrentWeather } from "./liveWeather.js";
+import { coordinates, getCurrentWeather } from "./liveWeather.js";
 import { getShelterDirectory } from "./shelters.js";
 import {getActiveHazards, getHazards } from './db.js';
 import authRoutes from './auth.js';
@@ -15,6 +15,11 @@ app.use('/api', authRoutes);
 
 app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", service: "weather-sentry-api", timestamp: new Date().toISOString() });
+});
+
+// Use the live weather city list so profile options track actual coverage.
+app.get("/api/monitored-cities", (_req, res) => {
+    res.json(Object.keys(coordinates).sort());
 });
 
 const OPTIONAL_NUMBERS = [
