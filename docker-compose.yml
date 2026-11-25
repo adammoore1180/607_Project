@@ -63,7 +63,7 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
 
-    # Healthy once the broker answers requests; kafka-init waits for this.
+    # Healthy once the broker answers requests; kafka-init depends on this.
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:19092 > /dev/null 2>&1"]
       interval: 10s
@@ -72,8 +72,8 @@ services:
       start_period: 15s
 
 
-  # KAFKA TOPIC SETUP (runs once, then exits)
-  # Topic list lives in infra/kafka/create-topics.sh; safe to re-run.
+  # KAFKA TOPIC SETUP 
+  # Topic list lives in infra/kafka/create-topics.sh; 
   kafka-init:
     image: apache/kafka:4.2.2
     depends_on:
@@ -154,29 +154,20 @@ services:
     restart: on-failure
 
   # EMAIL NOTIFICATION RELATED
-  # MAILPIT (local inbox for alert emails at http://localhost:8025;)
-  mailpit:
-    image: axllent/mailpit:v1.32.0
-    hostname: mailpit
-    ports:
-      - "127.0.0.1:8025:8025"
-      - "127.0.0.1:1025:1025"
-    restart: on-failure
-
-  
   # NOTIFICATION (hazards.detected -> email to subscribers and signed-up users)
+
   notification:
     build:
       context: .
       dockerfile: services/notification/Dockerfile
     environment:
       <<: *backend-env
-      SMTP_HOST: mailpit
-      SMTP_PORT: 1025
-    depends_on:
-      <<: *backend-depends
-      mailpit:
-        condition: service_healthy
+      SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    depends_on: *backend-depends
     restart: on-failure
 
   # REACT FRONTEND (Vite dev server, proxies /api to the api service)

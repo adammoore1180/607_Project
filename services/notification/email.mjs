@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 
-// Network and SMTP 4xx failures are temporary; 
+ 
 const TRANSIENT_CODES = new Set([
   'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT',
   'ESOCKET', 'ECONNECTION', 'EDNS'
@@ -8,11 +8,18 @@ const TRANSIENT_CODES = new Set([
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+export function isMailerConfigured(smtp) {
+  return Boolean(smtp.host && smtp.user && smtp.pass);
+}
+
+// Port 465 uses TLS from the start; 
 export function createMailer(smtp) {
   return nodemailer.createTransport({
     host: smtp.host,
     port: smtp.port,
-    secure: false
+    secure: smtp.port === 465,
+    requireTLS: smtp.port !== 465,
+    auth: { user: smtp.user, pass: smtp.pass }
   });
 }
 

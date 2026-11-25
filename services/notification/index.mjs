@@ -3,7 +3,7 @@ import pg from 'pg';
 
 import { loadConfig } from './config.mjs';
 import { initializeSchema } from './schema.mjs';
-import { createMailer } from './email.mjs';
+import { createMailer, isMailerConfigured } from './email.mjs';
 import { handleHazardEvent } from './notify.mjs';
 
 export async function startNotificationService(config = loadConfig()) {
@@ -34,6 +34,15 @@ export async function startNotificationService(config = loadConfig()) {
   try {
     await initializeSchema(pool);
     console.log('PostgreSQL connected; notification tables ready.');
+
+    // A missing or wrong login is reported here; each email that fails is still logged.
+    if (!isMailerConfigured(config.smtp)) {
+      console.warn('SMTP_USER and SMTP_PASS are not set in .env; alert emails will fail.');
+    } else {
+      await mailer.verify()
+        .then(() => console.log(`Email sending ready as ${config.smtp.user}.`))
+        .catch(error => console.warn(`Email login failed: ${error.message}`));
+    }
 
     await consumer.connect();
 

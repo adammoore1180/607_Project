@@ -17,11 +17,14 @@ export function loadConfig(env = process.env) {
       database: env.POSTGRES_DB
     },
 
-    // Mailpit accepts mail without a username or password.
+    // Brevo SMTP: 
     smtp: {
-      host: env.SMTP_HOST || 'localhost',
-      port: Number(env.SMTP_PORT || 1025),
-      from: env.EMAIL_FROM || 'Weather Sentry <alerts@weather-sentry.local>'
+      host: env.SMTP_HOST || 'smtp-relay.brevo.com',
+      port: Number(env.SMTP_PORT || 587),
+      user: env.SMTP_USER || '',
+      pass: env.SMTP_PASS || '',
+      // Must be a sender verified in Brevo (Settings > Senders).
+      from: env.EMAIL_FROM || ''
     }
   };
 }
