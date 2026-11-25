@@ -153,8 +153,8 @@ services:
     # the one that fails is restarted and succeeds on the next try.
     restart: on-failure
 
-  # NOTIFICATION RELATED
-  # MAILPIT (local inbox for alert emails at http://localhost:8025; no account needed)
+  # EMAIL NOTIFICATION RELATED
+  # MAILPIT (local inbox for alert emails at http://localhost:8025;)
   mailpit:
     image: axllent/mailpit:v1.32.0
     hostname: mailpit
@@ -163,7 +163,7 @@ services:
       - "127.0.0.1:1025:1025"
     restart: on-failure
 
-  # NOTIFICATION RELATED
+  
   # NOTIFICATION (hazards.detected -> email to subscribers and signed-up users)
   notification:
     build:
