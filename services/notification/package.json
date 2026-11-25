@@ -1,0 +1,16 @@
+{
+  "name": "weather-sentry-notification",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../../.env index.mjs",
+    "subscriber": "node --env-file-if-exists=../../.env cli.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4",
+    "nodemailer": "10.3.1",
+    "pg": "^8.16.3"
+  }
+}
