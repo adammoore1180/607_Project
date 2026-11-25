@@ -10,15 +10,15 @@ CREATE TABLE IF NOT EXISTS notification_subscribers (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- One row per hazard event per subscriber, so a replayed event is not emailed twice.
+-- One row per hazard event per recipient email, so a replayed event is not emailed twice.
+-- Keyed by email because recipients come from notification_subscribers and users.
 CREATE TABLE IF NOT EXISTS notification_log (
     event_id TEXT NOT NULL,
-    subscriber_id BIGINT NOT NULL
-        REFERENCES notification_subscribers(id) ON DELETE CASCADE,
+    recipient_email TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('sent', 'failed')),
     error TEXT,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (event_id, subscriber_id)
+    PRIMARY KEY (event_id, recipient_email)
 );
 `;
 

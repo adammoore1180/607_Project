@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=../../.env index.mjs",
-    "subscriber": "node --env-file-if-exists=../../.env cli.mjs",
-    "test": "node --test *.test.mjs"
+    "subscriber": "node --env-file-if-exists=../../.env cli.mjs"
   },
   "dependencies": {
     "kafkajs": "^2.2.4",

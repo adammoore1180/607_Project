@@ -1,8 +1,3 @@
-// Manage notification subscribers from the command line.
-//   npm run subscriber -- add <email> [locations] [name]   locations: comma-separated, empty = all
-//   npm run subscriber -- remove <email>
-//   npm run subscriber -- list
-// In Docker: docker compose exec notification npm run subscriber -- list
 import pg from 'pg';
 
 import { loadConfig } from './config.mjs';

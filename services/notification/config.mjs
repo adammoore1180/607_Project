@@ -1,5 +1,5 @@
 // Settings for the notification service. Inside Docker they come from
-// services/notification/docker-compose.yml; the defaults suit running on the host.
+// services/notification/docker-compose.yml; 
 export function loadConfig(env = process.env) {
   return {
     kafka: {

@@ -1,7 +1,7 @@
-import { findSubscribersForLocation } from './subscribers.mjs';
+import { findRecipientsForLocation } from './subscribers.mjs';
 import { buildAlertEmail, sendEmail } from './email.mjs';
 
-// Only new or changed active hazards are emailed; cleared hazards are not.
+// Only new or changed active hazards are emailed;
 export function shouldNotify(event) {
   return (
     ['HazardDetected', 'HazardUpdated'].includes(event?.eventType) &&
@@ -12,28 +12,29 @@ export function shouldNotify(event) {
   );
 }
 
-async function alreadySent(db, eventId, subscriberId) {
+async function alreadySent(db, eventId, email) {
   const { rows } = await db.query(`
     SELECT 1 FROM notification_log
-    WHERE event_id = $1 AND subscriber_id = $2 AND status = 'sent'
-  `, [eventId, subscriberId]);
+    WHERE event_id = $1 AND recipient_email = $2 AND status = 'sent'
+  `, [eventId, email]);
 
   return rows.length > 0;
 }
 
-async function recordDelivery(db, eventId, subscriberId, status, error = null) {
+async function recordDelivery(db, eventId, email, status, error = null) {
   await db.query(`
-    INSERT INTO notification_log (event_id, subscriber_id, status, error)
+    INSERT INTO notification_log (event_id, recipient_email, status, error)
     VALUES ($1, $2, $3, $4)
-    ON CONFLICT (event_id, subscriber_id) DO UPDATE SET
+    ON CONFLICT (event_id, recipient_email) DO UPDATE SET
       status = EXCLUDED.status,
       error = EXCLUDED.error,
       updated_at = NOW()
-  `, [eventId, subscriberId, status, error]);
+  `, [eventId, email, status, error]);
 }
 
-// Emails every matching subscriber once. A failed email is logged, not thrown,
-// so one bad address does not block the others or stop the consumer.
+// Emails every matching recipient (subscribers and signed-up users) once. A failed
+// email is logged, not thrown, so one bad address does not block the others or stop
+// the consumer.
 export async function handleHazardEvent(
   event,
   { db, mailer, from, sendOptions, log = console }
@@ -42,10 +43,10 @@ export async function handleHazardEvent(
 
   if (!shouldNotify(event)) return result;
 
-  const subscribers = await findSubscribersForLocation(db, event.data.location);
+  const recipients = await findRecipientsForLocation(db, event.data.location);
 
-  for (const subscriber of subscribers) {
-    if (await alreadySent(db, event.eventId, subscriber.id)) {
+  for (const recipient of recipients) {
+    if (await alreadySent(db, event.eventId, recipient.email)) {
       result.skipped++;
       continue;
     }
@@ -53,18 +54,18 @@ export async function handleHazardEvent(
     try {
       await sendEmail(
         mailer,
-        buildAlertEmail(event, subscriber, from),
+        buildAlertEmail(event, recipient, from),
         sendOptions
       );
 
-      await recordDelivery(db, event.eventId, subscriber.id, 'sent');
+      await recordDelivery(db, event.eventId, recipient.email, 'sent');
       result.sent++;
     } catch (error) {
-      await recordDelivery(db, event.eventId, subscriber.id, 'failed', error.message);
+      await recordDelivery(db, event.eventId, recipient.email, 'failed', error.message);
       result.failed++;
 
       log.error(
-        `Email to ${subscriber.email} failed: ${error.message}`
+        `Email to ${recipient.email} failed: ${error.message}`
       );
     }
   }
