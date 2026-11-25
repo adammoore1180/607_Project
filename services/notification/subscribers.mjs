@@ -54,8 +54,7 @@ const SUBSCRIBERS_SQL = `
     )
 `;
 
-// Signed-up app users whose profile city matches. Read only. A subscriber row with
-// notifications turned off also opts that email out here.
+// Signed-up app users whose profile city matches. 
 const USERS_SQL = `
   SELECT lower(u.email) AS email, u.name
   FROM users AS u

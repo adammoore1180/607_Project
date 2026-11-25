@@ -153,6 +153,31 @@ services:
     # the one that fails is restarted and succeeds on the next try.
     restart: on-failure
 
+  # NOTIFICATION RELATED
+  # MAILPIT (local inbox for alert emails at http://localhost:8025; no account needed)
+  mailpit:
+    image: axllent/mailpit:v1.32.0
+    hostname: mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    restart: on-failure
+
+  # NOTIFICATION RELATED
+  # NOTIFICATION (hazards.detected -> email to subscribers and signed-up users)
+  notification:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    environment:
+      <<: *backend-env
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    depends_on:
+      <<: *backend-depends
+      mailpit:
+        condition: service_healthy
+    restart: on-failure
 
   # REACT FRONTEND (Vite dev server, proxies /api to the api service)
   frontend:

@@ -1,4 +1,4 @@
-// Tables owned by the notification service. No other table is touched.
+// Tables owned by the notification service. 
 export const notificationSchemaSql = `
 CREATE TABLE IF NOT EXISTS notification_subscribers (
     id BIGSERIAL PRIMARY KEY,

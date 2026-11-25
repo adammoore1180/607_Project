@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 
-// Network and SMTP 4xx failures are temporary; anything else will fail again.
+// Network and SMTP 4xx failures are temporary; 
 const TRANSIENT_CODES = new Set([
   'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT',
   'ESOCKET', 'ECONNECTION', 'EDNS'
