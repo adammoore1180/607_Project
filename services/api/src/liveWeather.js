@@ -1,23 +1,8 @@
 // Open-Meteo observations and short-range forecasts.
 
-export const coordinates = {
-    Calgary: {
-        latitude: 51.0447,
-        longitude: -114.0719
-    },
-    Edmonton: {
-        latitude: 53.5461,
-        longitude: -113.4938
-    },
-    Lethbridge: {
-        latitude: 49.6956,
-        longitude: -112.8451
-    },
-    Airdrie: {
-        latitude: 51.2917,
-        longitude: -114.0144
-    }
-};
+// Shared city configuration; retain the export used by existing weather consumers.
+import { coordinates } from "../../../shared/monitoredCities.mjs";
+export { coordinates };
 
 const currentFields = [
     'temperature_2m',

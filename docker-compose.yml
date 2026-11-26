@@ -167,7 +167,12 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
-    depends_on: *backend-depends
+    # Integration: the API creates/migrates the subscription table before
+    # exposing its health endpoint. Wait before consuming hazard events.
+    depends_on:
+      <<: *backend-depends
+      api:
+        condition: service_healthy
     restart: on-failure
 
   # REACT FRONTEND (Vite dev server, proxies /api to the api service)
