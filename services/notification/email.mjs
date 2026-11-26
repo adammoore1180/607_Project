@@ -53,9 +53,7 @@ export function buildAlertEmail(event, recipient, from) {
     `Weather Sentry detected ${hazardType} in ${location}.`,
     `Severity: ${severity || 'unknown'}`,
     reason ? `Details: ${reason}` : null,
-    `Observed at: ${observedAt}`,
-    '',
-    'This is an automated demo alert, not an official warning.'
+    `Observed at: ${observedAt}`
   ].filter(line => line !== null);
 
   const html = lines
