@@ -10,13 +10,9 @@ import { Router } from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import { db } from "./db.js";
+// Validate profile choices against the same configuration used to seed cities.
+import { coordinates } from "../../../shared/monitoredCities.mjs";
 
-// Keep in sync with the city dropdown in the React app.
-export const ALBERTA_CITIES = [
-    "Airdrie", "Banff", "Brooks", "Calgary", "Camrose", "Canmore", "Chestermere",
-    "Cold Lake", "Edmonton", "Fort McMurray", "Grande Prairie", "Lethbridge",
-    "Lloydminster", "Medicine Hat", "Red Deer", "Spruce Grove", "St. Albert"
-];
 
 const router = Router();
 let googleClient = null;
@@ -40,10 +36,8 @@ export function toPublicUser(row) {
         name: row.name,
         email: row.email,
         phone: row.phone,
-        city: row.city,
-        latitude: row.latitude,
-        longitude: row.longitude,
-        profileComplete: Boolean(row.phone && row.city)
+        notificationCities: row.notification_cities ?? [],
+        profileComplete: Boolean(row.phone)
     };
 }
 
@@ -60,7 +54,18 @@ export function normalizePhone(value) {
 export function canonicalCity(value) {
     if (typeof value !== "string") return null;
     const wanted = value.trim().toLowerCase();
-    return ALBERTA_CITIES.find((c) => c.toLowerCase() === wanted) ?? null;
+    return Object.keys(coordinates).find((c) => c.toLowerCase() === wanted) ?? null;
+}
+
+// Resolve city IDs to names through the cities table; retain the existing JSON array API.
+async function getPublicUser(queryable, userId) {
+    const { rows } = await queryable.query(
+        `SELECT u.*, ARRAY(SELECT c.name FROM user_notification_cities unc
+                           JOIN cities c ON c.id = unc.city_id
+                           WHERE unc.user_id = u.id ORDER BY c.name) AS notification_cities
+         FROM users u WHERE u.id = $1`, [userId]
+    );
+    return rows[0] ? toPublicUser(rows[0]) : null;
 }
 
 // ---------- Auth middleware ----------
@@ -116,7 +121,7 @@ router.post("/auth/google", async (req, res, next) => {
              RETURNING *`,
             [google.sub, google.email.toLowerCase(), (google.name || google.email).slice(0, 100)]
         );
-        const user = toPublicUser(rows[0]);
+        const user = await getPublicUser(db, rows[0].id);
         const token = jwt.sign({ sub: user.id }, config.jwtSecret, { algorithm: "HS256", expiresIn: "7d" });
         res.json({ token, user, profileComplete: user.profileComplete });
     } catch (error) { next(error); }
@@ -125,21 +130,30 @@ router.post("/auth/google", async (req, res, next) => {
 // GET /api/me   (requires login)
 router.get("/me", requireAuth, async (req, res, next) => {
     try {
-        const { rows } = await db.query("SELECT * FROM users WHERE id = $1", [req.userId]);
-        if (!rows[0]) return res.status(401).json({ error: "Account not found. Please log in again." });
-        res.json(toPublicUser(rows[0]));
+        const user = await getPublicUser(db, req.userId);
+        if (!user) return res.status(401).json({ error: "Account not found. Please log in again." });
+        res.json(user);
     } catch (error) { next(error); }
 });
 
-// PUT /api/me   body: { phone, city, name?, latitude?, longitude? }   (requires login)
+// PUT /api/me   body: { phone, name?, notificationCities? }
 router.put("/me", requireAuth, async (req, res, next) => {
-    const { phone, city, name, latitude, longitude } = req.body ?? {};
-
+    const { phone, name, notificationCities } = req.body ?? {};
     const cleanPhone = normalizePhone(phone);
     if (!cleanPhone) return res.status(400).json({ error: "Enter a valid 10-digit Canadian phone number." });
 
-    const cleanCity = canonicalCity(city);
-    if (!cleanCity) return res.status(400).json({ error: "Choose a city in Alberta from the list." });
+    // An omitted list keeps saved selections. An empty list clears them.
+    let cleanNotificationCities = null;
+    if (notificationCities !== undefined) {
+        if (!Array.isArray(notificationCities)) {
+            return res.status(400).json({ error: "Notification cities must be a list." });
+        }
+        const cities = notificationCities.map(canonicalCity);
+        if (cities.some(city => !city)) {
+            return res.status(400).json({ error: "Choose notification cities from the monitored locations." });
+        }
+        cleanNotificationCities = [...new Set(cities)];
+    }
 
     let cleanName = null;
     if (name !== undefined) {
@@ -149,27 +163,46 @@ router.put("/me", requireAuth, async (req, res, next) => {
         cleanName = name.trim();
     }
 
-    // Location is optional, but latitude and longitude must come together.
-    const hasLat = latitude !== undefined && latitude !== null;
-    const hasLng = longitude !== undefined && longitude !== null;
-    if (hasLat !== hasLng) return res.status(400).json({ error: "Provide both latitude and longitude, or neither." });
-    if (hasLat && (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
-        Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) {
-        return res.status(400).json({ error: "Location is not valid." });
-    }
-
+    let client;
     try {
-        const { rows } = await db.query(
-            `UPDATE users
-                SET phone = $2, city = $3, name = COALESCE($4, name),
-                    latitude = $5, longitude = $6
-              WHERE id = $1
-          RETURNING *`,
-            [req.userId, cleanPhone, cleanCity, cleanName, hasLat ? latitude : null, hasLng ? longitude : null]
+        // Use one transaction so contact details and subscriptions are saved together.
+        client = await db.connect();
+        await client.query("BEGIN");
+        const { rows } = await client.query(
+            `UPDATE users SET phone = $2, name = COALESCE($3, name)
+             WHERE id = $1 RETURNING id`, [req.userId, cleanPhone, cleanName]
         );
-        if (!rows[0]) return res.status(401).json({ error: "Account not found. Please log in again." });
-        res.json(toPublicUser(rows[0]));
-    } catch (error) { next(error); }
+        if (!rows[0]) {
+            await client.query("ROLLBACK");
+            return res.status(401).json({ error: "Account not found. Please log in again." });
+        }
+        // Updating the user row also serializes simultaneous saves for that user.
+        if (cleanNotificationCities !== null) {
+            await client.query("DELETE FROM user_notification_cities WHERE user_id = $1", [req.userId]);
+            if (cleanNotificationCities.length) {
+                // Resolve validated names to database IDs; never store city names in the join table.
+                const inserted = await client.query(
+                    `INSERT INTO user_notification_cities (user_id, city_id)
+                     SELECT $1, c.id FROM cities c WHERE c.name = ANY($2::text[])`,
+                    [req.userId, cleanNotificationCities]
+                );
+                // A missing seed row must not silently remove a subscription or save partial preferences.
+                if (inserted.rowCount !== cleanNotificationCities.length) {
+                    throw new Error("Monitored city configuration is not synchronized with the database.");
+                }
+            }
+        }
+        const user = await getPublicUser(client, req.userId);
+        await client.query("COMMIT");
+        res.json(user);
+    } catch (error) {
+        if (client) {
+            try { await client.query("ROLLBACK"); } catch (rollbackError) { console.error(rollbackError); }
+        }
+        next(error);
+    } finally {
+        client?.release();
+    }
 });
 
 export default router;

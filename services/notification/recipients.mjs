@@ -1,29 +1,21 @@
-// The users table belongs to the API; 
-async function usersColumns(db) {
-  const { rows } = await db.query(`
-    SELECT column_name FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'users'
-  `);
+// Integration: the API owns users, cities and user_notification_cities, and initializes
+// both before this worker starts (see the API health dependency in Docker Compose).
 
-  return new Set(rows.map(row => row.column_name));
-}
-
-// Signed-up users who selected the hazard's location:
+// Find only registered users subscribed to the city in the hazard event.
 export async function findRecipientsForLocation(db, location) {
-  const columns = await usersColumns(db);
-  if (!columns.has('email') || !columns.has('city')) return [];
-
-  const extraCities = columns.has('notification_cities')
-    ? 'OR lower($1) IN (SELECT lower(c) FROM unnest(notification_cities) AS c)'
-    : '';
-
+  // Integration: resolve the hazard city name through the cities table. Each row
+  // in user_notification_cities links a user ID to a city ID.
+  // A user with no subscriptions cannot match this query.
   const { rows } = await db.query(`
-    SELECT DISTINCT ON (lower(email)) lower(email) AS email, name
-    FROM users
-    WHERE email IS NOT NULL
-      AND (lower(city) = lower($1) ${extraCities})
-    ORDER BY lower(email), name NULLS LAST
+    SELECT DISTINCT ON (lower(u.email)) lower(u.email) AS email, u.name
+    FROM users u
+    JOIN user_notification_cities unc ON unc.user_id = u.id
+    JOIN cities c ON c.id = unc.city_id
+    WHERE u.email IS NOT NULL
+      AND lower(c.name) = lower($1)
+    ORDER BY lower(u.email), u.name NULLS LAST
   `, [location]);
 
+  // Preserve the existing case-insensitive email deduplication and return shape.
   return rows;
 }
