@@ -39,22 +39,6 @@ request('/api/weather/live', {
     body: JSON.stringify({ city })
 });
 
-
-export const sendEmailMessage = ({ subject, message }) =>
-request('/api/messages/email', {
-    method: 'POST',
-    body: JSON.stringify({ subject, message }),
-});
-
-export const getAlertSubscription = (options = {}) =>
-request('/api/alert-subscription', options);
-
-export const saveAlertSubscription = ({ city, enabled }) =>
-request('/api/alert-subscription', {
-       method: 'PUT',
-        body: JSON.stringify({ city, enabled }),
-});
-
 export const compareShelterRoutes = ({ address, city, mode }) =>
 request('/api/routes/compare', {
         method: 'POST',
