@@ -154,7 +154,7 @@ services:
     restart: on-failure
 
   # EMAIL NOTIFICATION RELATED
-  # NOTIFICATION (hazards.detected -> email to signed-up users in that city)
+  # NOTIFICATION (hazards.detected -> email to all signed-up users)
 
   notification:
     build:
