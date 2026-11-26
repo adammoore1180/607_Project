@@ -1,4 +1,4 @@
-import { findRecipientsForLocation } from './recipients.mjs';
+import { findRecipients } from './recipients.mjs';
 import { buildAlertEmail, sendEmail } from './email.mjs';
 
 // Only new or changed active hazards are emailed;
@@ -32,7 +32,7 @@ async function recordDelivery(db, eventId, email, status, error = null) {
   `, [eventId, email, status, error]);
 }
 
-// Emails every matching signed-up user once. A failed
+// Emails every signed-up user once. A failed
 // email is logged, not thrown, so one bad address does not block the others or stop
 // the consumer.
 export async function handleHazardEvent(
@@ -43,7 +43,7 @@ export async function handleHazardEvent(
 
   if (!shouldNotify(event)) return result;
 
-  const recipients = await findRecipientsForLocation(db, event.data.location);
+  const recipients = await findRecipients(db);
 
   for (const recipient of recipients) {
     if (await alreadySent(db, event.eventId, recipient.email)) {

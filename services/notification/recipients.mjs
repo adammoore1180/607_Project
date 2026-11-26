@@ -7,18 +7,17 @@ async function usersTableExists(db) {
   return rows[0].exists;
 }
 
-// Users who signed up through the login page and whose profile city matches the
-// hazard location (case-insensitive), one row per email. Users without a city are
-// skipped. Read only.
-export async function findRecipientsForLocation(db, location) {
+// Every user who signed up through the login page, one row per email, whatever
+// their profile city. The hazard's location is named in the email itself. Read only.
+export async function findRecipients(db) {
   if (!(await usersTableExists(db))) return [];
 
   const { rows } = await db.query(`
     SELECT DISTINCT ON (lower(email)) lower(email) AS email, name
     FROM users
-    WHERE lower(city) = lower($1)
+    WHERE email IS NOT NULL
     ORDER BY lower(email), name NULLS LAST
-  `, [location]);
+  `);
 
   return rows;
 }
