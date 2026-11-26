@@ -153,16 +153,15 @@ services:
     # the one that fails is restarted and succeeds on the next try.
     restart: on-failure
 
-  # EMAIL NOTIFICATION RELATED
-  # NOTIFICATION (hazards.detected -> email to all signed-up users)
-
+  # EMAIL NOTIFICATION 
+  
   notification:
     build:
       context: .
       dockerfile: services/notification/Dockerfile
     environment:
       <<: *backend-env
-      SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}

@@ -1,23 +1,29 @@
-// The users table belongs to the API; it may not exist yet when this service starts.
-async function usersTableExists(db) {
-  const { rows } = await db.query(
-    "SELECT to_regclass('public.users') IS NOT NULL AS exists"
-  );
+// The users table belongs to the API; 
+async function usersColumns(db) {
+  const { rows } = await db.query(`
+    SELECT column_name FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'users'
+  `);
 
-  return rows[0].exists;
+  return new Set(rows.map(row => row.column_name));
 }
 
-// Every user who signed up through the login page, one row per email, whatever
-// their profile city. The hazard's location is named in the email itself. Read only.
-export async function findRecipients(db) {
-  if (!(await usersTableExists(db))) return [];
+// Signed-up users who selected the hazard's location:
+export async function findRecipientsForLocation(db, location) {
+  const columns = await usersColumns(db);
+  if (!columns.has('email') || !columns.has('city')) return [];
+
+  const extraCities = columns.has('notification_cities')
+    ? 'OR lower($1) IN (SELECT lower(c) FROM unnest(notification_cities) AS c)'
+    : '';
 
   const { rows } = await db.query(`
     SELECT DISTINCT ON (lower(email)) lower(email) AS email, name
     FROM users
     WHERE email IS NOT NULL
+      AND (lower(city) = lower($1) ${extraCities})
     ORDER BY lower(email), name NULLS LAST
-  `);
+  `, [location]);
 
   return rows;
 }
