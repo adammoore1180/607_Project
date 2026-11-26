@@ -120,6 +120,7 @@ services:
       WEATHER_POLL_INTERVAL_MS: 900000
       GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
       JWT_SECRET: ${JWT_SECRET}
+      ORS_API_KEY: ${ORS_API_KEY:-}
     ports:
       - "127.0.0.1:3001:3001"
     depends_on: *backend-depends
