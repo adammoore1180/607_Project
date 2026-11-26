@@ -5,7 +5,6 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Shelters from './pages/Shelters.jsx';
 import Warnings from './pages/Warnings.jsx';
-import Locations from './pages/Locations.jsx';
 import Profile from './pages/Profile.jsx';
 import AlertHistory from './pages/AlertHistory.jsx';
 import Login from './pages/Login.jsx';
@@ -58,7 +57,6 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/shelters" element={<Shelters />} />
           <Route path="/warnings" element={<Warnings />} />
-          <Route path="/locations" element={<Locations />} />
           <Route element={<ProtectedRoute status={session.status} />}>
             {/* First-time setup shares the protected form used for later edits. */}
             <Route path="/complete-profile" element={<Navigate to="/profile" replace />} />

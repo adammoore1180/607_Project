@@ -26,7 +26,6 @@ export default function Layout({ session }) {
     { to: '/', label: 'Overview', icon: 'dashboard' },
     { to: '/warnings', label: 'Warnings', icon: 'warning' },
     { to: '/shelters', label: 'Shelters', icon: 'shelter' },
-    { to: '/locations', label: 'Locations', icon: 'pin' },
     { to: '/history', label: 'History', icon: 'clock' },
     // Offer a direct path to sign in again when session verification fails.
     { to: status === 'unavailable' ? '/login' : '/profile', label: loggedIn ? 'Profile' : 'Login', icon: 'user' },
