@@ -24,6 +24,30 @@
     "longitude": -114.0549
   },
   {
+    "city": "Calgary",
+    "name": "YW Calgary's Transitional Housing",
+    "latitude": 51.03747,
+    "longitude": -114.02346
+  },
+  {
+    "city": "Calgary",
+    "name": "The Mustard Seed",
+    "latitude": 50.9932,
+    "longitude": -113.9707
+  },
+  {
+    "city": "Calgary",
+    "name": "Calgary Dream Centre - Short Term Supportive",
+    "latitude": 51.0131,
+    "longitude": -114.0651
+  },
+  {
+    "city": "Calgary",
+    "name": "Inn from the Cold",
+    "latitude": 51.0471,
+    "longitude": -114.0766
+  },
+  {
     "city": "Edmonton",
     "name": "WEAC",
     "latitude": 53.5436,
