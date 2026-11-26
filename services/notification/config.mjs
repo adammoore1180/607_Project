@@ -1,5 +1,4 @@
-// Settings for the notification service. Inside Docker they come from
-// services/notification/docker-compose.yml; 
+// Settings for the notification service. 
 export function loadConfig(env = process.env) {
   return {
     kafka: {
@@ -17,14 +16,14 @@ export function loadConfig(env = process.env) {
       database: env.POSTGRES_DB
     },
 
-    // Brevo SMTP: 
+    // Gmail SMTP:
     smtp: {
-      host: env.SMTP_HOST || 'smtp-relay.brevo.com',
+      host: env.SMTP_HOST || 'smtp.gmail.com',
       port: Number(env.SMTP_PORT || 587),
       user: env.SMTP_USER || '',
       pass: env.SMTP_PASS || '',
-      // Must be a sender verified in Brevo (Settings > Senders).
-      from: env.EMAIL_FROM || ''
+      // Gmail only sends as the signed-in address, so From defaults to it.
+      from: env.EMAIL_FROM || (env.SMTP_USER ? `Weather Sentry <${env.SMTP_USER}>` : '')
     }
   };
 }
