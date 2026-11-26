@@ -31,7 +31,7 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;');
 }
 
-export function buildAlertEmail(event, subscriber, from) {
+export function buildAlertEmail(event, recipient, from) {
   const {
     hazardType,
     location,
@@ -48,7 +48,7 @@ export function buildAlertEmail(event, subscriber, from) {
     `Weather Sentry ${prefix}: ${hazardType} in ${location}`;
 
   const lines = [
-    `Hello ${subscriber.name || 'there'},`,
+    `Hello ${recipient.name || 'there'},`,
     '',
     `Weather Sentry detected ${hazardType} in ${location}.`,
     `Severity: ${severity || 'unknown'}`,
@@ -64,7 +64,7 @@ export function buildAlertEmail(event, subscriber, from) {
 
   return {
     from,
-    to: subscriber.email,
+    to: recipient.email,
     subject,
     text: lines.join('\n'),
     html

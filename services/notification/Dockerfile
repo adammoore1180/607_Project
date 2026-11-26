@@ -1,4 +1,4 @@
-# Notification worker: consumes hazards.detected and emails matching subscribers.
+# Notification worker: consumes hazards.detected and emails signed-up users in that city.
 FROM node:22-alpine
 WORKDIR /app/services/notification
 

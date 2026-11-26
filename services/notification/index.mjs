@@ -46,7 +46,7 @@ export async function startNotificationService(config = loadConfig()) {
 
     await consumer.connect();
 
-    // Only hazards from now on: a new subscriber is not emailed old history.
+    // Only hazards from now on: a new user is not emailed old history.
     await consumer.subscribe({
       topic: config.kafka.topic,
       fromBeginning: false
