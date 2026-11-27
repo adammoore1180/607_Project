@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-11-27T01:02:37.735Z",
+  "status": "PASS",
+  "base": "http://127.0.0.1:5173",
+  "issues": [],
+  "totals": {
+    "passed": 8,
+    "failed": 0,
+    "notRun": 0
+  },
+  "cases": [
+    {
+      "test": "test_guest_landing_and_navigation",
+      "result": "PASS",
+      "error": ""
+    },
+    {
+      "test": "test_protected_profile_redirects_guest_to_login",
+      "result": "PASS",
+      "error": ""
+    },
+    {
+      "test": "test_warnings_form_sends_numeric_weather_and_shows_success",
+      "result": "PASS",
+      "error": ""
+    },
+    {
+      "test": "test_warnings_form_displays_api_failure_without_success_message",
+      "result": "PASS",
+      "error": ""
+    },
+    {
+      "test": "test_history_page_renders_hazard_row",
+      "result": "PASS",
+      "error": ""
+    },
+    {
+      "test": "test_shelters_page_requires_login_to_route",
+      "result": "PASS",
+      "error": ""
+    },
+    {
+      "test": "test_dashboard_can_filter_by_city",
+      "result": "PASS",
+      "error": ""
+    },
+    {
+      "test": "test_mobile_navigation_reaches_history",
+      "result": "PASS",
+      "error": ""
+    }
+  ]
+}

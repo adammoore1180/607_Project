@@ -1,0 +1,745 @@
+{
+  "runAt": "2026-11-27T01:01:50.319Z",
+  "node": "v24.22.1",
+  "success": true,
+  "total": 124,
+  "passed": 124,
+  "failed": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "API",
+      "directory": "services/api/tests",
+      "files": [
+        "services/api/tests/apiContract.test.mjs",
+        "services/api/tests/auth.test.mjs",
+        "services/api/tests/liveWeather.test.mjs",
+        "services/api/tests/routing.test.mjs",
+        "services/api/tests/shelters.test.mjs"
+      ],
+      "tests": [
+        {
+          "name": "GET /api/health returns service status",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "GET /api/monitored-cities returns sorted configured cities",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "POST /api/weather/demo rejects missing or blank location",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "POST /api/weather/demo rejects malformed temperature and wind speed",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "POST /api/weather/demo rejects humidity outside 0–100",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "POST /api/weather/demo rejects invalid snowfall and forecast values",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "POST /api/weather/demo requires boolean hailCodeSupported",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "POST /api/weather/live returns 400 for an unsupported city without provider access",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "GET /api/shelters rejects unsupported cities",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "unrecognized API endpoint returns JSON 404",
+          "file": "services/api/tests/apiContract.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "normalizes Canadian ten-digit phone numbers in accepted display formats",
+          "file": "services/api/tests/auth.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects invalid phone values and extensions",
+          "file": "services/api/tests/auth.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "canonicalizes monitored city names without accepting unknown names",
+          "file": "services/api/tests/auth.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "maps database user to public fields without leaking private columns",
+          "file": "services/api/tests/auth.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "public user falls back to empty subscriptions and marks completed profile",
+          "file": "services/api/tests/auth.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "authorization returns 503 when login is not configured",
+          "file": "services/api/tests/auth.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "authorization permits a valid signed token and rejects invalid tokens",
+          "file": "services/api/tests/auth.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "maps supported current weather fields to Weather Sentry fields",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects missing, nonnumeric, and invalid-time current observations",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "aggregates a complete 24-hour past/forecast and calculates blizzard run",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "does not claim a full forecast if data are missing",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "returns zero blizzard hours when complete forecast does not meet conditions",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "getCurrentWeather rejects unsupported cities before any network call",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "getCurrentWeather sends selected coordinates and maps stubbed Open-Meteo response",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "getCurrentWeather reports upstream HTTP errors",
+          "file": "services/api/tests/liveWeather.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "accepts Alberta bounding coordinates and rejects out-of-range or NaN",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects unsupported routing city, mode and bad addresses",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects unavailable mapped shelters without querying routing provider",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "missing routing API key gives an explicit 503 error",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "compares routes using stubbed geocoder and matrix and filters invalid entries",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "outside-Alberta geocode is rejected",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "incomplete matrix response returns provider error",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "directions validates shelter and origin and reports absent shelters",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "directions maps geometry into leaflet coordinate order and rounds distances",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "invalid routing geometry returns a 502 provider response error",
+          "file": "services/api/tests/routing.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "historical unoccupied count subtracts usage from capacity",
+          "file": "services/api/tests/shelters.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "historical count never returns negative beds",
+          "file": "services/api/tests/shelters.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "historical count returns null for unavailable or malformed values",
+          "file": "services/api/tests/shelters.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "mapped shelter locations are valid numbers and filtered to chosen city",
+          "file": "services/api/tests/shelters.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "unsupported shelter city fails with HTTP 400-equivalent error",
+          "file": "services/api/tests/shelters.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Airdrie returns empty historical records without network access",
+          "file": "services/api/tests/shelters.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Edmonton historical results preserve count and include mapped coordinates where available",
+          "file": "services/api/tests/shelters.test.mjs",
+          "status": "PASS"
+        }
+      ],
+      "summary": {
+        "total": 42,
+        "pass": 42,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tapExitCode": 0,
+      "lcovExitCode": 0
+    },
+    {
+      "name": "Hazard detection",
+      "directory": "services/hazard-detection",
+      "files": [
+        "services/hazard-detection/detectHazards.test.mjs",
+        "services/hazard-detection/hazardAssessment.test.mjs",
+        "services/hazard-detection/hazardState.test.mjs",
+        "services/hazard-detection/hazardTransitions.test.mjs",
+        "services/hazard-detection/processWeatherEvent.test.mjs"
+      ],
+      "tests": [
+        {
+          "name": "Detects extreme heat",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Detects extreme cold",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Detects high wind",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Detects multiple simultaneous hazards",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Returns an empty array for normal weather",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Detects heat exactly at the threshold",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Does not detect heat below the threshold",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Detects cold exactly at the threshold",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Detects wind exactly at the threshold",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Rejects nonnumeric temperature",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Rejects missing location",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Rejects negative wind speed",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Rejects invalid observation timestamp",
+          "file": "services/hazard-detection/detectHazards.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "optional hazard fields are unknown when measurements are absent",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "complete benign readings produce clear hazard states",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "snowfall watch and warning thresholds are distinct and inclusive",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "blizzard-like forecast needs four consecutive qualifying hours",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "elevated fire-weather screening escalates from watch to warning",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "fire-weather risk is clear if rainfall is above threshold",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rainfall-related flood watch and warning threshold are inclusive",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "freezing rain and thunderstorm weather codes are separately classified",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "hail classification requires a hail-capable source flag",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "detectHazards includes severity, reason and core measurements for active alerts",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects invalid shapes, nonfinite core measurements and empty timestamp",
+          "file": "services/hazard-detection/hazardAssessment.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "recordWeatherState writes new hazard, outbox message and cursor in one transaction",
+          "file": "services/hazard-detection/hazardState.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "recordWeatherState skips older observations and releases transaction",
+          "file": "services/hazard-detection/hazardState.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "recordWeatherState emits no message for clear weather without prior hazard",
+          "file": "services/hazard-detection/hazardState.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "recordWeatherState rolls back and releases client after database failure",
+          "file": "services/hazard-detection/hazardState.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "flushHazardOutbox publishes and marks successfully sent messages",
+          "file": "services/hazard-detection/hazardState.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "flushHazardOutbox does not mark an unsent message as published",
+          "file": "services/hazard-detection/hazardState.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "first high wind generates a warning",
+          "file": "services/hazard-detection/hazardTransitions.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "unchanged high wind generates no duplicate",
+          "file": "services/hazard-detection/hazardTransitions.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "high wind clearing generates one event",
+          "file": "services/hazard-detection/hazardTransitions.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "a cleared hazard can activate again",
+          "file": "services/hazard-detection/hazardTransitions.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "severity increases produce an update",
+          "file": "services/hazard-detection/hazardTransitions.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Converts a weather event into hazard events",
+          "file": "services/hazard-detection/processWeatherEvent.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Produces no events when no hazards exist",
+          "file": "services/hazard-detection/processWeatherEvent.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Rejects an event with the wrong type",
+          "file": "services/hazard-detection/processWeatherEvent.test.mjs",
+          "status": "PASS"
+        }
+      ],
+      "summary": {
+        "total": 38,
+        "pass": 38,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tapExitCode": 0,
+      "lcovExitCode": 0
+    },
+    {
+      "name": "Frontend",
+      "directory": "frontend/src",
+      "files": [
+        "frontend/src/api.test.mjs",
+        "frontend/src/utils/dashboardData.test.mjs",
+        "frontend/src/utils/weatherPreview.test.mjs"
+      ],
+      "tests": [
+        {
+          "name": "uncredentialed API requests use JSON headers without an Authorization header",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "authorized requests send bearer token, preserve options and escape city query",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "profile update serializes JSON and selects PUT method",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Google login and weather demo POST serialize correct request bodies",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "401 error clears the expired session and dispatches a session-ended event",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "older 401 response does not clear a newer login",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "server errors fall back to HTTP status if error body is not valid JSON",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "explicit logout removes the token and notifies the application",
+          "file": "frontend/src/api.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "city filter is case-insensitive and handles missing values",
+          "file": "frontend/src/utils/dashboardData.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "only numeric known measurements are displayed",
+          "file": "frontend/src/utils/dashboardData.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "merges multiple hazards originating from the same weather observation",
+          "file": "frontend/src/utils/dashboardData.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "returns null when no measured hazard data exist",
+          "file": "frontend/src/utils/dashboardData.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "saves and retrieves simulated weather in session storage",
+          "file": "frontend/src/utils/weatherPreview.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "clearing a simulation removes it from the preview",
+          "file": "frontend/src/utils/weatherPreview.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects invalid or corrupted stored simulations",
+          "file": "frontend/src/utils/weatherPreview.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "storage-denied browsers do not break simulated weather actions",
+          "file": "frontend/src/utils/weatherPreview.test.mjs",
+          "status": "PASS"
+        }
+      ],
+      "summary": {
+        "total": 16,
+        "pass": 16,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tapExitCode": 0,
+      "lcovExitCode": 0
+    },
+    {
+      "name": "Notifications",
+      "directory": "services/notification/tests",
+      "files": [
+        "services/notification/tests/config.test.mjs",
+        "services/notification/tests/email.test.mjs",
+        "services/notification/tests/notify.test.mjs"
+      ],
+      "tests": [
+        {
+          "name": "loadConfig uses safe defaults when optional environment vars are absent",
+          "file": "services/notification/tests/config.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "loadConfig honors Kafka, PostgreSQL and SMTP overrides",
+          "file": "services/notification/tests/config.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "notification schema creates idempotent event-recipient delivery records",
+          "file": "services/notification/tests/config.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "formats new hazard notification subject, body and recipient",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "uses Update prefix for a changed hazard and fallback greeting for missing name",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "escapes untrusted hazard text in HTML without altering plain text",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "requires all SMTP connection credentials",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "recognizes transient mailer error codes and temporary SMTP responses",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "sendEmail returns success on first attempt",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "sendEmail retries transient failures and eventually succeeds",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "sendEmail does not retry permanent errors",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "sendEmail stops after configured number of transient attempts",
+          "file": "services/notification/tests/email.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "only active detected and updated events trigger email notifications",
+          "file": "services/notification/tests/notify.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "recipient lookup parameterizes the city and deduplicates email identities in SQL",
+          "file": "services/notification/tests/notify.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "inactive event never accesses database or mailer",
+          "file": "services/notification/tests/notify.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "sends only subscribed users and records sent delivery",
+          "file": "services/notification/tests/notify.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "skips recipients already emailed for the same event ID",
+          "file": "services/notification/tests/notify.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "failed mail is recorded and processing continues to the next recipient",
+          "file": "services/notification/tests/notify.test.mjs",
+          "status": "PASS"
+        }
+      ],
+      "summary": {
+        "total": 18,
+        "pass": 18,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tapExitCode": 0,
+      "lcovExitCode": 0
+    },
+    {
+      "name": "Warning storage",
+      "directory": "services/warning-storage/tests",
+      "files": [
+        "services/warning-storage/tests/eventStorage.test.mjs"
+      ],
+      "tests": [
+        {
+          "name": "accepts detected, updated and cleared hazard messages",
+          "file": "services/warning-storage/tests/eventStorage.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "parses JSON event strings received from Kafka",
+          "file": "services/warning-storage/tests/eventStorage.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects malformed JSON and missing required hazard event fields",
+          "file": "services/warning-storage/tests/eventStorage.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "maps full hazard event to ordered SQL insert parameters",
+          "file": "services/warning-storage/tests/eventStorage.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "defaults optional measurements and status without changing event payload",
+          "file": "services/warning-storage/tests/eventStorage.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "persists a Kafka hazard with the same parameterized SQL as the storage worker",
+          "file": "services/warning-storage/tests/eventStorage.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "rejects malformed storage messages before issuing a PostgreSQL INSERT",
+          "file": "services/warning-storage/tests/eventStorage.test.mjs",
+          "status": "PASS"
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tapExitCode": 0,
+      "lcovExitCode": 0
+    },
+    {
+      "name": "Shared configuration",
+      "directory": "shared/tests",
+      "files": [
+        "shared/tests/configuration.test.mjs"
+      ],
+      "tests": [
+        {
+          "name": "monitored cities have finite Alberta coordinates",
+          "file": "shared/tests/configuration.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "user schema seeds monitored city names and enforces subscription uniqueness",
+          "file": "shared/tests/configuration.test.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "hazard storage schema enforces unique events and state location keys",
+          "file": "shared/tests/configuration.test.mjs",
+          "status": "PASS"
+        }
+      ],
+      "summary": {
+        "total": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tapExitCode": 0,
+      "lcovExitCode": 0
+    }
+  ]
+}
