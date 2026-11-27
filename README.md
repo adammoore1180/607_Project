@@ -223,3 +223,44 @@ Tests cannot receive a passing status without running; missing Docker, database,
 
 ## Product Requirement Documentation
 [product requirement documentation](docs/Weather_Sentry_SRS.pdf)
+
+
+## Academic Integrity and Generative AI Disclosure
+
+## Generative AI Usage
+
+Generative AI tools, including OpenAI ChatGPT,Anthropic Claude and Google Gemini were used to assist with the development and documentation of Weather Sentry.
+
+AI assistance was used in the following areas, where applicable:
+
+- Software design and architectural discussions.
+- Code generation, debugging, and troubleshooting.
+- Code refactoring and optimization.
+- Unit test development and identification of test scenarios.
+- Technical documentation and requirements specification.
+- Generation and refinement of Mermaid architecture diagrams.
+- Docker configuration and deployment troubleshooting.
+
+The development team remains responsible for the design, implementation, correctness, security, and functionality of the software system.
+
+### External Resources and Technologies
+
+Weather Sentry utilizes publicly available technologies, libraries, documentation, and external services, including:
+
+- React and Vite
+- Node.js and Express
+- Apache Kafka
+- PostgreSQL
+- Docker and Docker Compose
+- Open-Meteo Weather API
+- OpenStreetMap and Leaflet
+- DuckDNS
+- Nodemailer delivery service
+
+These resources are used to support the implementation of the application's functionality and infrastructure.
+
+### Team Responsibility
+
+The team acknowledges its responsibility to review, understand, test and meaningfully adapt AI-assisted code before submission. Team members are responsible for explaining their individual contributions, implementation decisions, and the overall operation of the system.
+
+The project is submitted in accordance with the academic integrity and generative AI requirements outlined in the ENSF 607 Team Project Description.
