@@ -66,20 +66,28 @@ The hazard detector currently checks three conditions:
 
 A single observation can produce multiple hazard events. An observation that does not cross a threshold produces no hazard event.
 
+## End-to-end notification architecture
+```mermaid
+flowchart TD
+    WM["Weather monitoring<br/>Open-Meteo observations"]
+    WM --> HD["Hazard detection<br/>Identify impacted location"]
+    HD --> HAZ[("Kafka hazard event<br/>Example: location = Calgary")]
+    HAZ --> NS["Notification service<br/>Extract location<br/>Query subscribers<br/>Deduplicate recipients"]
+    NS -->|"Query subscribers"| DB[("PostgreSQL<br/>users<br/>user_notification_cities<br/>cities")]
+    DB -->|"Return matching subscribers"| NS
+    NS --> SMTP["SMTP email delivery<br/>Only subscribed users receive alerts"]
+
+    style DB fill:#f1f8f3,stroke:#16a34a,color:#000
+    style SMTP fill:#f1f8f3,stroke:#16a34a,color:#000
+```
+
 ## Run locally with Docker
 
 **Prerequisite:** Docker Desktop (or Docker Engine with Compose).
 
-1. Open a terminal in the project root (the folder containing `docker-compose.yml`).
-2. Create `.env` from `.env.example` and configure `POSTGRES_PASSWORD` and other database settings.
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   On Windows PowerShell, use `Copy-Item .env.example .env` instead. Do not commit `.env`.
-
-3. Start the stack:
+1.Download the .env file provided in the attached files on D2L and place it in the project root directory.
+2.Open a terminal and navigate to the project root directory (the folder containing docker-compose.yml).
+3.Build and start all Docker services using the following command:
 
    ```bash
    docker compose up -d --build
@@ -116,7 +124,7 @@ The main dashboard also displays detections and illustrative shelters on a map. 
 | `POST` | `/api/weather/demo` | Submit a synthetic weather observation |
 | `GET` | `/api/warnings` | Retrieve the latest 30 stored hazard detections |
 | `GET` | `/api/history` | Retrieve the latest 100 stored hazard detections |
-| `GET` | `/api/shelters` | Retrieve fictional example shelters |
+| `GET` | `/api/shelters` | Retrieve example shelters |
 
 Example demo request:
 
@@ -152,14 +160,6 @@ node --test frontend/src/utils/dashboardData.test.mjs
 
 These tests check hazard detection/event processing and dashboard data helpers. The frontend helper test uses Node's built-in test runner.
 
-## Planned improvements
-
-- Connect the backend to a **live weather API** instead of submitting sample observations.
-- Add a working **login and authentication** flow (the current login page is a placeholder).
-- Implement **email notifications** for relevant weather alerts.
-- Integrate verified shelter information and routing services.
-
-The repository includes placeholders for additional services; they should not be assumed to be implemented. This prototype is intended for learning and demonstrating an **event-driven architecture**, not for public safety decisions.
 
 ## Unit testing and coverage (current codebase)
 
