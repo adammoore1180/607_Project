@@ -211,4 +211,15 @@ python -m playwright install chromium
 npm run test:browser
 ```
 
-Outputs: [integration results](docs/testing/INTEGRATION_TEST_RESULTS.md), [integration transcript](docs/testing/INTEGRATION_TEST_OUTPUT.txt), [browser results](docs/testing/BROWSER_TEST_RESULTS.md), and [browser transcript](docs/testing/BROWSER_TEST_OUTPUT.txt). Tests cannot receive a passing status without running; missing Docker, database, Kafka, or frontend are recorded explicitly as **NOT RUN**. Unit-only V8 coverage remains in the [code coverage report](docs/testing/COVERAGE_REPORT.md).
+Outputs: 
+[integration results](docs/testing/INTEGRATION_TEST_RESULTS.md) <br> 
+[integration transcript](docs/testing/INTEGRATION_TEST_OUTPUT.txt) <br>
+[browser results](docs/testing/BROWSER_TEST_RESULTS.md) <br>
+[browser transcript](docs/testing/BROWSER_TEST_OUTPUT.txt) <br>
+[manual_testing](docs/testing/Weather_Sentry_Updated_Testing_Report.pdf) <br>
+
+Tests cannot receive a passing status without running; missing Docker, database, Kafka, or frontend are recorded explicitly as **NOT RUN**. Unit-only V8 coverage remains in the 
+[code coverage report](docs/testing/COVERAGE_REPORT.md).
+
+## Product Requirement Documentation
+[integration results](docs/testing/INTEGRATION_TEST_RESULTS.md)
