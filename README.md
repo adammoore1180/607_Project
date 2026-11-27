@@ -211,7 +211,7 @@ python -m playwright install chromium
 npm run test:browser
 ```
 
-Outputs: 
+Outputs: <br>
 [integration results](docs/testing/INTEGRATION_TEST_RESULTS.md) <br> 
 [integration transcript](docs/testing/INTEGRATION_TEST_OUTPUT.txt) <br>
 [browser results](docs/testing/BROWSER_TEST_RESULTS.md) <br>
@@ -222,4 +222,4 @@ Tests cannot receive a passing status without running; missing Docker, database,
 [code coverage report](docs/testing/COVERAGE_REPORT.md).
 
 ## Product Requirement Documentation
-[integration results](docs/testing/INTEGRATION_TEST_RESULTS.md)
+[product requirement documentation](docs/testing/Weather_Sentry_SRS.pdf)
