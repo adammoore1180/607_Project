@@ -160,3 +160,49 @@ These tests check hazard detection/event processing and dashboard data helpers. 
 - Integrate verified shelter information and routing services.
 
 The repository includes placeholders for additional services; they should not be assumed to be implemented. This prototype is intended for learning and demonstrating an **event-driven architecture**, not for public safety decisions.
+
+## Unit testing and coverage (current codebase)
+
+The current unit-test suite covers the Express API, hazard detection/state changes,
+frontend data and API helpers, notification rules, warning-storage event validation,
+and shared configurations. It uses Node.js built-in tests and mocks for services
+that are not required during isolated unit testing.
+
+From the project root, using Node.js 22 or newer:
+
+```bash
+npm ci --prefix services/api   # required if API dependencies are not installed
+npm test                       # run all tests and regenerate reports
+```
+
+See [unit test results](docs/testing/UNIT_TEST_RESULTS.md),
+[raw output](docs/testing/UNIT_TEST_OUTPUT.txt),
+[coverage report](docs/testing/COVERAGE_REPORT.md), and
+[test plan](docs/testing/TEST_PLAN.md). Coverage is **not** application-wide:
+only production modules loaded by the test suite are included. See the plan
+for integration, browser and end-to-end testing still required.
+
+## PostgreSQL, Kafka and React browser testing
+
+The second test cycle adds **7 real PostgreSQL**, **1 isolated Kafka**, **1 optional full-pipeline**, and **8 Chromium browser** test cases, separate from the 124 unit tests. See the [integration and browser test plan](docs/testing/INTEGRATION_AND_BROWSER_TEST_PLAN.md).
+
+```powershell
+# One-time setup: configure your .env, install Docker Desktop and start it
+npm ci --prefix services/api
+docker compose up -d --build
+
+# Only in a disposable local environment; creates temporary test schema/topic
+$env:WS_ALLOW_INTEGRATION_WRITES = 'yes'
+npm run test:integration
+
+# Opt into an actual HTTP -> Kafka -> hazard detection -> PostgreSQL event
+$env:WS_TEST_PIPELINE = '1'
+npm run test:integration
+
+# Real Chromium / React UI with deterministic stubbed HTTP responses
+python -m pip install -r tests/browser/requirements.txt
+python -m playwright install chromium
+npm run test:browser
+```
+
+Outputs: [integration results](docs/testing/INTEGRATION_TEST_RESULTS.md), [integration transcript](docs/testing/INTEGRATION_TEST_OUTPUT.txt), [browser results](docs/testing/BROWSER_TEST_RESULTS.md), and [browser transcript](docs/testing/BROWSER_TEST_OUTPUT.txt). Tests cannot receive a passing status without running; missing Docker, database, Kafka, or frontend are recorded explicitly as **NOT RUN**. Unit-only V8 coverage remains in the [code coverage report](docs/testing/COVERAGE_REPORT.md).

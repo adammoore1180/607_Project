@@ -1,0 +1,67 @@
+# Manual-only because it builds a full disposable Kafka/PostgreSQL/React stack.
+name: Integration and browser tests (manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  service-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WS_ALLOW_INTEGRATION_WRITES: yes
+      WS_TEST_PIPELINE: '1'
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: '5432'
+      POSTGRES_USER: ws_ci
+      POSTGRES_PASSWORD: ci-local-password-only
+      POSTGRES_DB: ws_ci
+      KAFKA_BROKERS: 127.0.0.1:9092
+      WS_TEST_API_URL: http://127.0.0.1:3001
+      WS_BROWSER_BASE_URL: http://127.0.0.1:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure disposable local stack
+        run: |
+          cp .env.example .env
+          printf '\nPOSTGRES_USER=ws_ci\nPOSTGRES_PASSWORD=ci-local-password-only\nPOSTGRES_DB=ws_ci\nJWT_SECRET=ci-testing-local-jwt-secret-very-long\n' >> .env
+      - name: Install dependencies
+        run: |
+          npm ci --prefix services/api
+          python -m pip install -r tests/browser/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Start Kafka, PostgreSQL, workers, API and React
+        run: docker compose up -d --build
+      - name: Wait for health endpoint
+        run: |
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3001/api/health >/dev/null && curl --fail --silent http://127.0.0.1:5173/ >/dev/null; then exit 0; fi
+            sleep 5
+          done
+          docker compose ps
+          docker compose logs --tail 100 api hazard-detection warning-storage frontend
+          exit 1
+      - name: Run PostgreSQL, Kafka and pipeline tests
+        run: npm run test:integration
+      - name: Run Chromium UI tests
+        run: npm run test:browser
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weather-sentry-service-and-browser-results
+          path: |
+            docs/testing/INTEGRATION_TEST_RESULTS.*
+            docs/testing/INTEGRATION_TEST_OUTPUT.txt
+            docs/testing/BROWSER_TEST_RESULTS.*
+            docs/testing/BROWSER_TEST_OUTPUT.txt
+          if-no-files-found: warn
+      - name: Tear down disposable stack
+        if: always()
+        run: docker compose down -v || true

@@ -1,0 +1,11 @@
+{
+  "name": "weather-sentry-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/run-unit-tests.mjs",
+    "test:coverage": "node scripts/run-unit-tests.mjs",
+    "test:integration": "node --env-file-if-exists=.env scripts/run-integration-tests.mjs",
+    "test:browser": "node scripts/run-browser-tests.mjs"
+  }
+}

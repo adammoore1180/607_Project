@@ -1,18 +1,34 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { startTransition } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import Icon from './Icons.jsx';
-import { TOKEN_KEY } from '../api.js'
+import { clearSession } from '../api.js';
 
 
-export default function Layout() {
-  const loggedIn = Boolean(localStorage.getItem(TOKEN_KEY));
+export default function Layout({ session }) {
+  const navigate = useNavigate();
+  const { status, user } = session;
+  const loggedIn = status === 'signed-in';
+  const sessionLabel = {
+    checking: 'Checking sign-in…',
+    guest: 'Browsing as a guest',
+    unavailable: 'Couldn’t verify your sign-in',
+  };
+
+  function logOut() {
+    // Batch logout and dashboard navigation so the profile guard cannot send the user to login.
+    startTransition(() => {
+      clearSession();
+      navigate('/', { replace: true });
+    });
+  }
 
   const links = [
     { to: '/', label: 'Overview', icon: 'dashboard' },
     { to: '/warnings', label: 'Warnings', icon: 'warning' },
     { to: '/shelters', label: 'Shelters', icon: 'shelter' },
-    { to: '/locations', label: 'Locations', icon: 'pin' },
     { to: '/history', label: 'History', icon: 'clock' },
-    { to: '/profile', label: loggedIn ? 'Profile' : 'Login', icon: 'user' },
+    // Offer a direct path to sign in again when session verification fails.
+    { to: status === 'unavailable' ? '/login' : '/profile', label: loggedIn ? 'Profile' : 'Login', icon: 'user' },
   ];
 
 
@@ -40,6 +56,12 @@ export default function Layout() {
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {links.map(link => <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({isActive}) => `mobile-nav-link${isActive ? ' active' : ''}`}><Icon name={link.icon} size={17}/>{link.label}</NavLink>)}
       </nav>
+      <div className="session-bar">
+        <span role="status">{loggedIn ? `Signed in as ${user.name || user.email}` : sessionLabel[status]}</span>
+        {(loggedIn || status === 'unavailable') && (
+          <button type="button" onClick={logOut}>Log out</button>
+        )}
+      </div>
       <main className="page"><Outlet/></main>
       <footer className="app-footer">Weather Sentry · ENSF 607 · Development demonstration. Not an official emergency alert service.</footer>
     </div>

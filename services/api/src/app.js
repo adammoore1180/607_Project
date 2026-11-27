@@ -3,18 +3,26 @@ import cors from "cors";
 import { randomUUID } from "node:crypto";
 import { sendWeatherEvent } from "./kafka.js";
 import { getCurrentWeather } from "./liveWeather.js";
+import { coordinates } from "../../../shared/monitoredCities.mjs";
 import { getShelterDirectory } from "./shelters.js";
 import {getActiveHazards, getHazards } from './db.js';
 import authRoutes from './auth.js';
+import routeRoutes from './routeRoutes.js';
 
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
 app.use(express.json());
 app.use('/api', authRoutes);
+app.use('/api', routeRoutes);
 
 app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", service: "weather-sentry-api", timestamp: new Date().toISOString() });
+});
+
+// Use the shared city configuration so profile options track actual weather coverage.
+app.get("/api/monitored-cities", (_req, res) => {
+    res.json(Object.keys(coordinates).sort());
 });
 
 const OPTIONAL_NUMBERS = [

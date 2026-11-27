@@ -1,0 +1,20 @@
+Weather Sentry Chromium browser UI tests
+Started: 2026-11-27T01:02:37.735Z
+URL: http://127.0.0.1:5173
+
+===== Browser results =====
+
+test_dashboard_can_filter_by_city (test_browser.WeatherSentryBrowserTests.test_dashboard_can_filter_by_city) ... ok
+test_guest_landing_and_navigation (test_browser.WeatherSentryBrowserTests.test_guest_landing_and_navigation) ... ok
+test_history_page_renders_hazard_row (test_browser.WeatherSentryBrowserTests.test_history_page_renders_hazard_row) ... ok
+test_mobile_navigation_reaches_history (test_browser.WeatherSentryBrowserTests.test_mobile_navigation_reaches_history) ... ok
+test_protected_profile_redirects_guest_to_login (test_browser.WeatherSentryBrowserTests.test_protected_profile_redirects_guest_to_login) ... ok
+test_shelters_page_requires_login_to_route (test_browser.WeatherSentryBrowserTests.test_shelters_page_requires_login_to_route) ... ok
+test_warnings_form_displays_api_failure_without_success_message (test_browser.WeatherSentryBrowserTests.test_warnings_form_displays_api_failure_without_success_message) ... ok
+test_warnings_form_sends_numeric_weather_and_shows_success (test_browser.WeatherSentryBrowserTests.test_warnings_form_sends_numeric_weather_and_shows_success) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 6.415s
+
+OK
+
