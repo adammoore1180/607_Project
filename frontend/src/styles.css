@@ -347,7 +347,46 @@ button:disabled { cursor: not-allowed; }
 .history-table { width: 100%; border-collapse: collapse; background: white; }
 .history-table th, .history-table td { padding: .7rem; text-align: left; border-bottom: 1px solid var(--line); }
 
+/* Hazard history: long values wrap instead of widening the table */
+.history-table th, .history-table td { overflow-wrap: anywhere; }
 
+/* Phones: each row becomes a card, so nothing needs horizontal scrolling */
+@media (max-width: 720px) {
+  .history-table,
+  .history-table tbody,
+  .history-table tr,
+  .history-table td { display: block; width: 100%; }
+
+  .history-table { background: transparent; }
+
+  /* Hide the header row visually but keep it available to screen readers */
+  .history-table thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  .history-table tr {
+    background: white; border: 1px solid var(--line); border-radius: 13px;
+    box-shadow: 0 6px 22px #1f46500a; padding: 6px 14px; margin-bottom: 12px;
+  }
+
+  .history-table td {
+    display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--line);
+  }
+  .history-table td:last-child { border-bottom: 0; }
+
+  /* Labels that replace the hidden column headings */
+  .history-table td::before {
+    font-size: 11px; font-weight: 700; letter-spacing: .6px;
+    text-transform: uppercase; color: var(--muted); padding-top: 2px;
+  }
+  .history-table td:nth-child(1)::before { content: "Hazard"; }
+  .history-table td:nth-child(2)::before { content: "Location"; }
+  .history-table td:nth-child(3)::before { content: "Change"; }
+  .history-table td:nth-child(4)::before { content: "Severity"; }
+  .history-table td:nth-child(5)::before { content: "Observed"; }
+}
 
 @media (max-width: 1180px) {
   .sidebar { width: 210px; flex-basis: 210px; }
