@@ -60,10 +60,10 @@ export async function recordWeatherState(pool, event) {
       last &&
       (
         Date.parse(weather.observedAt) <
-          Date.parse(last.observed_at) ||
+        new Date(last.observed_at).getTime() ||
         (
           Date.parse(weather.observedAt) ===
-            Date.parse(last.observed_at) &&
+          new Date(last.observed_at).getTime() &&
           last.risk_signature === riskSignature
         )
       )

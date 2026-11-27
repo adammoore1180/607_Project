@@ -1,0 +1,101 @@
+Weather Sentry service integration tests
+Started: 2026-11-27T01:02:12.503Z
+
+===== PostgreSQL =====
+TAP version 13
+# Subtest: PostgreSQL: creates all production tables and seeds monitored cities
+ok 1 - PostgreSQL: creates all production tables and seeds monitored cities
+  ---
+  duration_ms: 13137.1936
+  type: 'test'
+  ...
+# Subtest: PostgreSQL: detects and records a heat transition, suppresses a duplicate observation
+ok 2 - PostgreSQL: detects and records a heat transition, suppresses a duplicate observation
+  ---
+  duration_ms: 52.9406
+  type: 'test'
+  ...
+# Subtest: PostgreSQL: storage consumer insertion is idempotent on a repeated Kafka event
+ok 3 - PostgreSQL: storage consumer insertion is idempotent on a repeated Kafka event
+  ---
+  duration_ms: 25.7351
+  type: 'test'
+  ...
+# Subtest: PostgreSQL: a later safe observation clears the previous active hazard
+ok 4 - PostgreSQL: a later safe observation clears the previous active hazard
+  ---
+  duration_ms: 59.7143
+  type: 'test'
+  ...
+# Subtest: PostgreSQL: city subscribers resolve through users, cities and join table
+ok 5 - PostgreSQL: city subscribers resolve through users, cities and join table
+  ---
+  duration_ms: 23.4941
+  type: 'test'
+  ...
+# Subtest: PostgreSQL: notification log prevents duplicate event/recipient pairs
+ok 6 - PostgreSQL: notification log prevents duplicate event/recipient pairs
+  ---
+  duration_ms: 9.3599
+  type: 'test'
+  ...
+# Subtest: PostgreSQL: invalid observation rolls back all state changes
+ok 7 - PostgreSQL: invalid observation rolls back all state changes
+  ---
+  duration_ms: 27.0628
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13631.5876
+
+
+
+===== Kafka =====
+TAP version 13
+# (node:76628) TimeoutNegativeWarning: -1795741346756 is a negative number.
+# Timeout duration was set to 1.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Kafka: creates an isolated topic and round-trips a typed weather event
+ok 1 - Kafka: creates an isolated topic and round-trips a typed weather event
+  ---
+  duration_ms: 412.7676
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 720.5537
+
+
+
+===== Live pipeline (opt-in) =====
+TAP version 13
+# Subtest: Pipeline: synthetic weather HTTP request becomes stored hazard and active warning
+ok 1 - Pipeline: synthetic weather HTTP request becomes stored hazard and active warning
+  ---
+  duration_ms: 876.6053
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1081.5007
+
+

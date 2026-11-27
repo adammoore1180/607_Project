@@ -1,4 +1,6 @@
-import nodemailer from 'nodemailer';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 
  
 const TRANSIENT_CODES = new Set([
@@ -14,7 +16,9 @@ export function isMailerConfigured(smtp) {
 
 // Port 465 uses TLS from the start; 
 export function createMailer(smtp) {
-  return nodemailer.createTransport({
+  // Load SMTP transport only when starting a mailer; pure formatting/retry tests
+  // can run without an installed SMTP dependency or network connection.
+  return require('nodemailer').createTransport({
     host: smtp.host,
     port: smtp.port,
     secure: smtp.port === 465,

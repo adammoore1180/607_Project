@@ -3,6 +3,7 @@ import pg from 'pg';
 
 import { createHazardTableSql }
   from '../../shared/hazardSchema.mjs';
+import { persistHazardEvent } from './eventStorage.mjs';
 
 const pool = new pg.Pool({
   host: process.env.POSTGRES_HOST || '127.0.0.1',
@@ -40,73 +41,10 @@ async function start() {
 
   await consumer.run({
     eachMessage: async ({ message }) => {
-      const event = JSON.parse(
-        message.value.toString()
-      );
-
-      const allowedTypes = [
-        'HazardDetected',
-        'HazardUpdated',
-        'HazardCleared'
-      ];
-
-      if (
-        !allowedTypes.includes(event.eventType) ||
-        !event.eventId ||
-        !event.sourceEventId ||
-        !event.data?.hazardType ||
-        !event.data?.location ||
-        !event.data?.observedAt
-      ) {
-        throw new Error('Invalid hazard event');
-      }
-
-      const {
-        hazardType,
-        location,
-        temperatureC,
-        windSpeedKmh,
-        observedAt,
-        status,
-        severity,
-        reason
-      } = event.data;
-
-      await pool.query(`
-        INSERT INTO hazard_events (
-          event_id,
-          source_event_id,
-          hazard_type,
-          location,
-          temperature_c,
-          wind_speed_kmh,
-          observed_at,
-          payload,
-          status,
-          severity,
-          reason
-        )
-        VALUES (
-          $1,$2,$3,$4,$5,$6,
-          $7,$8,$9,$10,$11
-        )
-        ON CONFLICT (event_id) DO NOTHING
-      `, [
-        event.eventId,
-        event.sourceEventId,
-        hazardType,
-        location,
-        temperatureC ?? null,
-        windSpeedKmh ?? null,
-        observedAt,
-        event,
-        status || 'active',
-        severity ?? null,
-        reason ?? null
-      ]);
+      const event = await persistHazardEvent(pool, message.value.toString());
 
       console.log(
-        `Stored ${hazardType}: ${status} in ${location}`
+        `Stored ${event.data.hazardType}: ${event.data.status} in ${event.data.location}`
       );
     }
   });

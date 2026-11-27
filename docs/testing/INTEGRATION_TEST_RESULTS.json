@@ -1,0 +1,96 @@
+{
+  "started": "2026-11-27T01:02:12.503Z",
+  "finished": "2026-11-27T01:02:28.341Z",
+  "status": "PASS",
+  "totals": {
+    "passed": 9,
+    "failed": 0,
+    "notRun": 0
+  },
+  "target": {
+    "POSTGRES_HOST": "127.0.0.1",
+    "POSTGRES_PORT": 5432,
+    "KAFKA_BROKERS": "localhost:9092",
+    "WS_TEST_API_URL": "http://127.0.0.1:3001"
+  },
+  "blockers": [],
+  "suites": [
+    {
+      "name": "PostgreSQL",
+      "status": "PASS",
+      "exitCode": 0,
+      "error": null,
+      "tests": 7
+    },
+    {
+      "name": "Kafka",
+      "status": "PASS",
+      "exitCode": 0,
+      "error": null,
+      "tests": 1
+    },
+    {
+      "name": "Live pipeline (opt-in)",
+      "status": "PASS",
+      "exitCode": 0,
+      "error": null,
+      "tests": 1
+    }
+  ],
+  "cases": [
+    {
+      "suite": "PostgreSQL",
+      "test": "PostgreSQL: creates all production tables and seeds monitored cities",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "PostgreSQL",
+      "test": "PostgreSQL: detects and records a heat transition, suppresses a duplicate observation",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "PostgreSQL",
+      "test": "PostgreSQL: storage consumer insertion is idempotent on a repeated Kafka event",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "PostgreSQL",
+      "test": "PostgreSQL: a later safe observation clears the previous active hazard",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "PostgreSQL",
+      "test": "PostgreSQL: city subscribers resolve through users, cities and join table",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "PostgreSQL",
+      "test": "PostgreSQL: notification log prevents duplicate event/recipient pairs",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "PostgreSQL",
+      "test": "PostgreSQL: invalid observation rolls back all state changes",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "Kafka",
+      "test": "Kafka: creates an isolated topic and round-trips a typed weather event",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "suite": "Live pipeline (opt-in)",
+      "test": "Pipeline: synthetic weather HTTP request becomes stored hazard and active warning",
+      "status": "PASS",
+      "reason": ""
+    }
+  ]
+}
