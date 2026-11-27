@@ -222,4 +222,4 @@ Tests cannot receive a passing status without running; missing Docker, database,
 [code coverage report](docs/testing/COVERAGE_REPORT.md).
 
 ## Product Requirement Documentation
-[product requirement documentation](docs/testing/Weather_Sentry_SRS.pdf)
+[product requirement documentation](docs/Weather_Sentry_SRS.pdf)
