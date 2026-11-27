@@ -81,6 +81,12 @@ flowchart TD
     style SMTP fill:#f1f8f3,stroke:#16a34a,color:#000
 ```
 
+
+## Access the Deployed Application
+WeatherSentry is available as a deployed web application and can be accessed directly using the following link without any local installation or Docker setup:
+
+Live application: https://weathersentry.duckdns.org/
+
 ## Run locally with Docker
 
 **Prerequisite:** Docker Desktop (or Docker Engine with Compose).
