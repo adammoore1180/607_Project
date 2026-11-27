@@ -85,8 +85,8 @@ flowchart TD
 
 **Prerequisite:** Docker Desktop (or Docker Engine with Compose).
 
-1.Download the .env file provided in the attached files on D2L and place it in the project root directory.
-2.Open a terminal and navigate to the project root directory (the folder containing docker-compose.yml).
+1.Download the .env file provided in the attached files on D2L and place it in the project root directory.<br>
+2.Open a terminal and navigate to the project root directory (the folder containing docker-compose.yml).<br>
 3.Build and start all Docker services using the following command:
 
    ```bash
