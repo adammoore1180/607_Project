@@ -16,6 +16,26 @@ const CITIES = [
   'Airdrie'
 ];
 
+const FIELD_LIMITS = {
+  temperatureC: { min: -90, max: 60 },
+  windSpeedKmh: { min: 0, max: 500 },
+  humidityPercent: { min: 0, max: 100 },
+  rainLast24hMm: { min: 0, max: 2000 },
+  rainNext24hMm: { min: 0, max: 2000 },
+  snowNext24hCm: { min: 0, max: 300 },
+  blizzardHoursNext24h: { min: 0, max: 24 },
+  weatherCode: { min: 0, max: 99 }
+};
+
+const VALID_WEATHER_CODES = [
+  0, 1, 2, 3, 45, 48,
+  51, 53, 55, 56, 57,
+  61, 63, 65, 66, 67,
+  71, 73, 75, 77,
+  80, 81, 82, 85, 86,
+  95, 96, 99
+];
+
 export default function Warnings() {
   const [hazards, setHazards] = useState([]);
   const [error, setError] = useState('');
@@ -133,6 +153,8 @@ export default function Warnings() {
             <input
                 required
                 type="number"
+                min="-90"
+                max="60"
                 step="any"
                 value={temperature}
                 onChange={e =>
@@ -147,6 +169,7 @@ export default function Warnings() {
                 required
                 type="number"
                 min="0"
+                max="500"
                 step="any"
                 value={wind}
                 onChange={e =>
@@ -192,6 +215,8 @@ export default function Warnings() {
 
                     <input
                         type="number"
+                        min={FIELD_LIMITS[name].min}
+                        max={FIELD_LIMITS[name].max}
                         step={
                           [
                             'weatherCode',
@@ -208,6 +233,32 @@ export default function Warnings() {
                             }))
                         }
                     />
+
+                    {optional[name] !== '' &&
+                    (
+                        !Number.isFinite(Number(optional[name])) ||
+                        Number(optional[name]) < FIELD_LIMITS[name].min ||
+                        Number(optional[name]) > FIELD_LIMITS[name].max ||
+                        (
+                            name === 'weatherCode' &&
+                            !VALID_WEATHER_CODES.includes(
+                                Number(optional[name])
+                            )
+                        ) ||
+                        (
+                            name === 'blizzardHoursNext24h' &&
+                            !Number.isInteger(Number(optional[name]))
+                        )
+                    ) && (
+                        <small style={{ color: 'red' }}>
+                          {name === 'weatherCode'
+                              ? 'Enter a valid WMO weather code.'
+                              : `Enter a valid number between
+                   ${FIELD_LIMITS[name].min} and
+                   ${FIELD_LIMITS[name].max}.`}
+                        </small>
+                    )
+                    }
                   </label>
               ))}
             </div>
