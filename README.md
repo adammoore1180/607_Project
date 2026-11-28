@@ -12,16 +12,23 @@
 
 ## System architecture
 
+## System architecture
+
 ```mermaid
 flowchart LR
+    WM["Weather Monitoring<br/>Open-Meteo"] --> API
     UI["React frontend<br/>Dashboard & Warnings"] <-->|"HTTP /api"| API["Express API"]
     API -->|"Publish weather event"| RAW[("Kafka<br/>weather.observations.raw")]
     RAW --> DET["Hazard detection service"]
     DET -->|"Publish detected hazards"| HAZ[("Kafka<br/>hazards.detected")]
     HAZ --> STORE["Warning storage service"]
-    STORE -->|"Save detections"| DB[("PostgreSQL<br/>hazard_events")]
+    HAZ --> NS["Notification service"]
+    STORE -->|"Save detections"| DB[("PostgreSQL<br/>hazard_events<br/>users<br/>user_notification_cities<br/>cities")]
     DB -->|"Read warnings & history"| API
+    NS <-->|"Query matching subscribers"| DB
+    NS -->|"Send email alerts"| SMTP["SMTP email delivery"]
 ```
+
 
 The API receives sample observations. Kafka transports events between independent services, while PostgreSQL stores the detected hazards so the dashboard can retrieve them later.
 
@@ -56,7 +63,7 @@ sequenceDiagram
     UI-->>User: Show detected hazards
 ```
 
-The hazard detector currently checks three conditions:
+The hazard detector monitors multiple weather conditions. Here is a quick example of how it works:
 
 | Hazard | Trigger |
 | --- | --- |
@@ -65,21 +72,6 @@ The hazard detector currently checks three conditions:
 | High wind | Wind speed **≥ 70 km/h** |
 
 A single observation can produce multiple hazard events. An observation that does not cross a threshold produces no hazard event.
-
-## End-to-end notification architecture
-```mermaid
-flowchart TD
-    WM["Weather monitoring<br/>Open-Meteo observations"]
-    WM --> HD["Hazard detection<br/>Identify impacted location"]
-    HD --> HAZ[("Kafka hazard event<br/>Example: location = Calgary")]
-    HAZ --> NS["Notification service<br/>Extract location<br/>Query subscribers<br/>Deduplicate recipients"]
-    NS -->|"Query subscribers"| DB[("PostgreSQL<br/>users<br/>user_notification_cities<br/>cities")]
-    DB -->|"Return matching subscribers"| NS
-    NS --> SMTP["SMTP email delivery<br/>Only subscribed users receive alerts"]
-
-    style DB fill:#f1f8f3,stroke:#16a34a,color:#000
-    style SMTP fill:#f1f8f3,stroke:#16a34a,color:#000
-```
 
 
 ## Access the Deployed Application
@@ -105,7 +97,7 @@ To inspect or stop the services:
 
 ```bash
 docker compose ps
-docker compose logs -f api hazard-detection warning-storage
+docker compose logs -f
 docker compose down
 ```
 
