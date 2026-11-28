@@ -1,6 +1,6 @@
 # Weather Sentry
 
-**Weather Sentry** is a prototype weather hazard monitoring application. It monitors **weather observations**, detects potentially hazardous conditions, stores detections, and displays the results on a dashboard and notifies logged in users.
+**Weather Sentry** is a prototype weather hazard monitoring application. It monitors **weather observations**, detects potentially hazardous conditions, stores detections, and displays the results on a dashboard and notifies logged in users of hazards as well as directs users to the nearest shelter location.
 
 ## Tech stack
 
