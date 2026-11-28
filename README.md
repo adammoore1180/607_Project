@@ -12,8 +12,6 @@
 
 ## System architecture
 
-## System architecture
-
 ```mermaid
 flowchart LR
     WM["Weather Monitoring<br/>Open-Meteo"] --> API
