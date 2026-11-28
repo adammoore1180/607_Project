@@ -91,7 +91,7 @@ Live application: https://weathersentry.duckdns.org/
 
 **Prerequisite:** Docker Desktop (or Docker Engine with Compose).
 
-1.Download the .env file provided in the attached files on D2L and place it in the project root directory.<br>
+1.Create a ```.env``` file using the contents of ```use_this_env.pdf```  (available in the D2L attachments) and save it in the project's root directory.<br>
 2.Open a terminal and navigate to the project root directory (the folder containing docker-compose.yml).<br>
 3.Build and start all Docker services using the following command:
 
